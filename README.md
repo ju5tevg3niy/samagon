@@ -1,4 +1,5 @@
 # samagon
+[![Rust](https://github.com/ju5tevg3niy/samagon/actions/workflows/ci.yml/badge.svg)](https://github.com/ju5tevg3niy/samagon/actions/workflows/ci.yml)
 
 Yet another game engine.
 
