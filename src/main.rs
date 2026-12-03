@@ -36,7 +36,7 @@ fn main() -> anyhow::Result<()> {
             println!("The asset is: {asset:#?}");
         }
         Commands::ReadAseprite { path } => {
-            let aseprite_file = samagon_aseprite::read_file_raw(&path)
+            let aseprite_file = samagon_aseprite::read_file(&path)
                 .with_context(|| format!("Failed to read aseprite file from {path:?}"))?;
 
             println!("Aseprite file is: {aseprite_file:#?}");
