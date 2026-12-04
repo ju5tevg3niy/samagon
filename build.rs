@@ -53,8 +53,18 @@ fn build_meson_targets<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
     // Rerun this build script if meson build definition changes
     println!("cargo::rerun-if-changed=meson.build");
 
-    // Rerun this if anything inside src/ changes
-    println!("cargo::rerun-if-changed=src");
+    // Rerun this build script if C sources change
+    println!("cargo::rerun-if-changed=src/engine/sdl3.c");
+    println!("cargo::rerun-if-changed=src/engine/sdl3.h");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_events.c");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_events.h");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_image.c");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_image.h");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_rendering.c");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_rendering.h");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_windowing.c");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_windowing.h");
+    println!("cargo::rerun-if-changed=src/smgn_utils.h");
 
     println!();
     println!(
