@@ -6,6 +6,7 @@ use anyhow::Context;
 use clap::Parser;
 
 pub mod cli;
+pub mod cli_aseprite;
 pub mod constants;
 pub mod engine;
 pub mod project;
@@ -40,6 +41,9 @@ fn main() -> anyhow::Result<()> {
                 .with_context(|| format!("Failed to read aseprite file from {path:?}"))?;
 
             println!("Aseprite file is: {aseprite_file:#?}");
+        }
+        Commands::Aseprite(aseprite_args) => {
+            cli_aseprite::main(aseprite_args).context("failed to execute Aseprite subcommand")?
         }
     }
 

@@ -5,6 +5,8 @@ use std::path::Path;
 
 use anyhow::Context;
 
+pub mod utils;
+
 pub const ASEPRITE_HEADER_FLAG_LAYER_OPACITY_VALID: AsepriteDword = AsepriteDword(1);
 pub const ASEPRITE_HEADER_FLAG_LAYER_BLEND_MODE_OPACITY_VALID: AsepriteDword = AsepriteDword(2);
 pub const ASEPRITE_HEADER_FLAG_LAYER_HAS_UUID: AsepriteDword = AsepriteDword(4);
@@ -37,6 +39,14 @@ pub const ASEPRITE_CEL_TYPE_LINKED_CEL: AsepriteWord = AsepriteWord(1);
 pub const ASEPRITE_CEL_TYPE_COMPRESSED_IMAGE: AsepriteWord = AsepriteWord(2);
 pub const ASEPRITE_CEL_TYPE_COMPRESSED_TILEMAP: AsepriteWord = AsepriteWord(3);
 
+pub const ASEPRITE_LAYER_FLAG_VISIBLE: AsepriteWord = AsepriteWord(1);
+pub const ASEPRITE_LAYER_FLAG_EDITABLE: AsepriteWord = AsepriteWord(2);
+pub const ASEPRITE_LAYER_FLAG_LOCK_MOVEMENT: AsepriteWord = AsepriteWord(4);
+pub const ASEPRITE_LAYER_FLAG_BACKGROUND: AsepriteWord = AsepriteWord(8);
+pub const ASEPRITE_LAYER_FLAG_PREFER_LINKED_CELS: AsepriteWord = AsepriteWord(16);
+pub const ASEPRITE_LAYER_FLAG_LAYER_GROUP_DISPLAY_COLLAPSED: AsepriteWord = AsepriteWord(32);
+pub const ASEPRITE_LAYER_FLAG_REFERENCE_LAYER: AsepriteWord = AsepriteWord(64);
+
 pub const ASEPRITE_LAYER_BLEND_MODE_NORMAL: AsepriteWord = AsepriteWord(0);
 pub const ASEPRITE_LAYER_BLEND_MODE_MULTIPLY: AsepriteWord = AsepriteWord(1);
 pub const ASEPRITE_LAYER_BLEND_MODE_SCREEN: AsepriteWord = AsepriteWord(2);
@@ -61,6 +71,8 @@ pub const ASEPRITE_COLOR_PROFILE_TYPE_NONE: AsepriteWord = AsepriteWord(0);
 pub const ASEPRITE_COLOR_PROFILE_TYPE_SRGB: AsepriteWord = AsepriteWord(1);
 pub const ASEPRITE_COLOR_PROFILE_TYPE_ICC: AsepriteWord = AsepriteWord(2);
 
+pub const ASEPRITE_COLOR_PROFILE_FLAG_SPECIAL_FIXED_GAMMA: AsepriteWord = AsepriteWord(1);
+
 #[derive(Debug, PartialEq, Eq)]
 enum PixelFormat {
     Unknown,
@@ -76,16 +88,24 @@ pub struct AsepriteParser<'reader, R> {
     bytes_read: usize,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteByte(pub u8);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteWord(pub u16);
 
-#[derive(Debug, PartialEq, Eq)]
+impl AsepriteWord {
+    pub fn contains(&self, other: Self) -> bool {
+        let Self(left) = self;
+        let Self(right) = other;
+        left & right != 0
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteShort(pub i16);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteDword(pub u32);
 
 impl AsepriteDword {
@@ -96,58 +116,59 @@ impl AsepriteDword {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteLong(pub i32);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteFixed {
     pub integer: AsepriteWord,
     pub fractional: AsepriteWord,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub struct AsepriteFloat(pub f32);
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub struct AsepriteDouble(pub f64);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteQword(pub u64);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteLong64(pub i64);
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct AsepriteString {
     pub length: AsepriteWord,
     pub characters: Vec<u8>,
+    pub actual_string: String,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepritePoint {
     pub x: AsepriteLong,
     pub y: AsepriteLong,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteSize {
     pub width: AsepriteLong,
     pub height: AsepriteLong,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteRect {
     pub origin: AsepritePoint,
     pub size: AsepriteSize,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum AsepritePixel {}
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum AsepriteTile {}
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteUUID(pub [u8; 16]);
 
 #[derive(Debug, PartialEq, Eq)]
@@ -202,6 +223,7 @@ pub struct AsepriteFrameChunkOldPalettePacket {
     pub skip_entries: AsepriteByte,
     pub color_count: AsepriteByte,
     pub colors: Vec<AsepritePaletteColor>,
+    pub actual_color_count: usize,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -287,6 +309,7 @@ pub struct AsepriteFrameChunk {
 pub struct AsepriteFrame {
     pub header: AsepriteFrameHeader,
     pub chunks: Vec<AsepriteFrameChunk>,
+    pub actual_chunk_count: usize,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -410,7 +433,14 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             .read_vec(length.0 as usize)
             .context("failed to read Aseprite STRING's character bytes")?;
 
-        Ok(AsepriteString { length, characters })
+        let actual_string = String::from_utf8(characters.clone())
+            .context("failed to convert Aseprite STRING to UTF-8 String")?;
+
+        Ok(AsepriteString {
+            length,
+            characters,
+            actual_string,
+        })
     }
 
     pub fn read_point(&mut self) -> anyhow::Result<AsepritePoint> {
@@ -585,6 +615,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             skip_entries,
             color_count,
             colors,
+            actual_color_count,
         })
     }
 
@@ -898,7 +929,11 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             chunks.push(frame_chunk);
         }
 
-        Ok(AsepriteFrame { header, chunks })
+        Ok(AsepriteFrame {
+            header,
+            chunks,
+            actual_chunk_count,
+        })
     }
 
     pub fn read_file(&mut self) -> anyhow::Result<AsepriteFile> {
@@ -1191,6 +1226,7 @@ mod tests {
                     packet_count: AsepriteWord(1),
                     packets: vec![AsepriteFrameChunkOldPalettePacket {
                         skip_entries: AsepriteByte(0),
+                        actual_color_count: 128,
                         color_count: AsepriteByte(128),
                         colors: vec![
                             AsepritePaletteColor {
@@ -1867,7 +1903,8 @@ mod tests {
                     zero_reserved: [0; 3],
                     name: AsepriteString {
                         length: AsepriteWord(7),
-                        characters: b"Layer 1".into()
+                        characters: b"Layer 1".into(),
+                        actual_string: "Layer 1".into(),
                     },
                     tileset_index: None,
                     uuid: None

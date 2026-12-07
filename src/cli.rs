@@ -1,3 +1,6 @@
+use std::path::PathBuf;
+
+use clap::Args;
 use clap::Parser;
 use clap::Subcommand;
 
@@ -15,4 +18,21 @@ pub enum Commands {
     ReadProject { path: String },
     ReadAsset { path: String },
     ReadAseprite { path: String },
+    Aseprite(AsepriteArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct AsepriteArgs {
+    #[command(subcommand)]
+    pub command: AsepriteCommand,
+}
+
+#[derive(Debug, Args)]
+pub struct AsepriteCommonArgs {
+    pub path: PathBuf,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum AsepriteCommand {
+    Info(AsepriteCommonArgs),
 }
