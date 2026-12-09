@@ -19,7 +19,9 @@ jobs:
     - name: Install meson
       run: pip install meson
     - name: Install C deps
-      run: sudo apt install -y libsdl3-dev libsdl3-image-dev
+      run: |
+        sudo apt update -y
+        sudo apt install -y libsdl3-dev libsdl3-image-dev
     - name: Clippy
       run: cargo clippy --workspace --all-targets -- -D warnings
     - name: Build
