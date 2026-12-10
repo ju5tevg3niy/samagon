@@ -18,6 +18,7 @@ use super::core::SmgnEventProvider;
 static SDL3_MAIN_THREAD: OnceLock<ThreadId> = OnceLock::new();
 static SDL3_INITIALIZED: AtomicBool = AtomicBool::new(false);
 
+#[derive(Debug)]
 pub struct SDL3Wrapper {
     _block_send_sync: PhantomData<*mut ()>,
 }

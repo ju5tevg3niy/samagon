@@ -1,17 +1,29 @@
+use std::thread;
+use std::time::Duration;
+use std::time::Instant;
+
+use anyhow::Context;
+
+use crate::engine::sdl3;
+
 #[derive(Debug)]
 pub struct SmgnEngine {
     should_quit: bool,
-}
-
-impl Default for SmgnEngine {
-    fn default() -> Self {
-        Self::new()
-    }
+    fps_update: u16,
+    fps_limit: u16,
+    global_time: f32,
+    frame_num: u64,
 }
 
 impl SmgnEngine {
     pub fn new() -> Self {
-        Self { should_quit: false }
+        Self {
+            should_quit: false,
+            global_time: 0.0,
+            fps_limit: 60,
+            fps_update: 32,
+            frame_num: 0,
+        }
     }
 
     pub fn process_events<E: SmgnEventProvider>(&mut self, event_provider: &mut E) {
@@ -24,8 +36,130 @@ impl SmgnEngine {
         }
     }
 
-    pub fn should_quit(&self) -> bool {
-        self.should_quit
+    pub fn run(&mut self) -> anyhow::Result<()> {
+        let sdl3 = sdl3::SDL3Wrapper::init().context("Failed to init SDL3")?;
+
+        let window = sdl3.create_window().context("Failed to create window")?;
+
+        log::debug!("The window is: {window:#?}");
+
+        let renderer = window
+            .create_renderer()
+            .context("Failed to create renderer")?;
+
+        log::debug!("The renderer is: {renderer:#?}");
+
+        let mut events = sdl3.get_event_provider();
+
+        log::debug!("The event provider is: {events:#?}");
+
+        let time_start = Instant::now();
+        let mut time_current = time_start;
+        let mut time_previous = time_start;
+
+        let mut lag = 0.0;
+
+        log::info!("Main loop start");
+
+        loop {
+            let secs_per_update = 1.0 / self.fps_update as f32;
+
+            let frame_delta = (time_current - time_previous).as_secs_f32();
+
+            lag += frame_delta;
+
+            self.global_time = time_start.elapsed().as_secs_f32();
+
+            log::trace!(
+                "Frame #{}, global: {:.3}, delta: {frame_delta:.6}, lag: {lag:.6}",
+                self.frame_num,
+                self.global_time
+            );
+
+            self.process_events(&mut events);
+
+            if self.should_quit {
+                break;
+            }
+
+            let update_start = Instant::now();
+
+            while lag >= secs_per_update {
+                self.update(secs_per_update)
+                    .context("failed to update engine state")?;
+
+                lag -= secs_per_update;
+
+                if update_start.elapsed().as_secs() >= 1 {
+                    log::warn!("Update takes too long! Resetting lag to 0.0");
+                    lag = 0.0;
+                    break;
+                }
+            }
+
+            self.render(&renderer, lag)
+                .context("failed to render frame")?;
+
+            if self.should_quit {
+                break;
+            }
+
+            if self.fps_limit != 0 {
+                let secs_per_frame = 1.0 / self.fps_limit as f32;
+
+                let time_next_estimate = time_current + Duration::from_secs_f32(secs_per_frame);
+
+                let sleep_duration = time_next_estimate.saturating_duration_since(Instant::now());
+
+                thread::sleep(sleep_duration);
+            }
+
+            self.frame_num += 1;
+
+            time_previous = time_current;
+
+            time_current = Instant::now();
+        }
+
+        log::info!("Main loop end");
+
+        Ok(())
+    }
+
+    fn update(&mut self, delta_time: f32) -> anyhow::Result<()> {
+        log::trace!("Update! delta: {delta_time:.6}");
+
+        Ok(())
+    }
+
+    fn render(&mut self, renderer: &sdl3::Renderer, delta_time: f32) -> anyhow::Result<()> {
+        log::trace!("Render! delta: {delta_time:.6}");
+
+        let t = self.global_time;
+
+        let r = ((t * 1.0 + 2.0).sin() + 1.0) / 2.0 * 255.0;
+        let g = ((t * 3.0 + 123.0).sin() + 1.0) / 2.0 * 255.0;
+        let b = ((t * 2.0 + 67.0).sin() + 1.0) / 2.0 * 255.0;
+
+        renderer
+            .render_start(r as u8, g as u8, b as u8)
+            .context("failed to start rendering")?;
+
+        renderer
+            .render_finish()
+            .context("failed to finish rendering")?;
+
+        Ok(())
+    }
+
+    pub fn set_fps_limit(&mut self, limit: u16) {
+        self.fps_limit = limit;
+    }
+}
+
+impl Default for SmgnEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -50,11 +184,6 @@ mod test {
         fn get_event(&mut self) -> Option<SmgnEvent> {
             self.0.pop_front()
         }
-    }
-
-    #[test]
-    fn trivial() {
-        let _engine = SmgnEngine::new();
     }
 
     #[test]

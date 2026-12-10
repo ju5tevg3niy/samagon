@@ -21,22 +21,26 @@ use samagon_aseprite::utils::get_layer_type_name;
 use crate::cli::AsepriteArgs;
 use crate::cli::AsepriteCommand;
 use crate::cli::AsepriteCommonArgs;
+use crate::engine::core::SmgnEngine;
 
 pub fn main(args: AsepriteArgs) -> anyhow::Result<()> {
     match args.command {
         AsepriteCommand::Info(aseprite_common_args) => {
-            let file = load_file(&aseprite_common_args)?;
-
-            println!("File: {}", aseprite_common_args.path.display());
-
-            print_info(&file);
+            print_info(&aseprite_common_args).context("failed to execute Info command")?;
+        }
+        AsepriteCommand::View(aseprite_common_args) => {
+            view_file(&aseprite_common_args).context("failed to execute View command")?;
         }
     }
 
     Ok(())
 }
 
-fn print_info(file: &AsepriteFile) {
+fn print_info(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
+    let file = load_file(args)?;
+
+    println!("File: {}", args.path.display());
+
     println!("Frames: {}", file.header.frame_count.0);
     println!("Width: {}", file.header.width.0);
     println!("Height: {}", file.header.height.0);
@@ -213,6 +217,22 @@ fn print_info(file: &AsepriteFile) {
             }
         }
     }
+
+    Ok(())
+}
+
+fn view_file(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
+    let _file = load_file(args)?;
+
+    println!("File: {}", args.path.display());
+
+    let mut engine = SmgnEngine::new();
+
+    engine.set_fps_limit(10);
+
+    engine.run().context("failed to run engine")?;
+
+    Ok(())
 }
 
 fn load_file(aseprite_common_args: &AsepriteCommonArgs) -> anyhow::Result<AsepriteFile> {

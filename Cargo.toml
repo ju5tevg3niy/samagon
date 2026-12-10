@@ -1,6 +1,5 @@
-#
 # Workspace
-#
+# =========
 
 [workspace]
 members = [
@@ -13,6 +12,8 @@ version = "0.1.0"
 [workspace.dependencies]
 anyhow = "1"
 serde_json = "1"
+log = "0.4"
+simple_logger = "5"
 
 [workspace.dependencies.serde]
 version = "1"
@@ -26,9 +27,8 @@ features = [
     "derive",
 ]
 
-#
 # Core package
-#
+# ============
 
 [package]
 name = "samagon"
@@ -40,6 +40,8 @@ anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 clap.workspace = true
+log.workspace = true
+simple_logger.workspace = true
 
 [dependencies.samagon-aseprite]
 path = "samagon-aseprite"

@@ -14,7 +14,6 @@ pub struct Cli {
 #[derive(Debug, Subcommand)]
 pub enum Commands {
     Run,
-    GameLoopTest,
     ReadProject { path: String },
     ReadAsset { path: String },
     ReadAseprite { path: String },
@@ -35,4 +34,5 @@ pub struct AsepriteCommonArgs {
 #[derive(Debug, Subcommand)]
 pub enum AsepriteCommand {
     Info(AsepriteCommonArgs),
+    View(AsepriteCommonArgs),
 }
