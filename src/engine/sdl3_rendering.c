@@ -2,8 +2,10 @@
 #include "sdl3_utils.h"
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_video.h>
+#include <stdint.h>
 
 SDL_Renderer*
 smgn_sdl_renderer_create(SDL_Window* window)
