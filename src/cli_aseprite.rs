@@ -21,7 +21,8 @@ use samagon_aseprite::utils::get_layer_type_name;
 use crate::cli::AsepriteArgs;
 use crate::cli::AsepriteCommand;
 use crate::cli::AsepriteCommonArgs;
-use crate::engine::core::SmgnEngine;
+use crate::engine::core::SmgnEngineConfig;
+use crate::engine::core::run_engine_sdl3;
 
 pub fn main(args: AsepriteArgs) -> anyhow::Result<()> {
     match args.command {
@@ -226,11 +227,12 @@ fn view_file(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
 
     println!("File: {}", args.path.display());
 
-    let mut engine = SmgnEngine::new();
+    let config = SmgnEngineConfig {
+        fps_limit: 3,
+        ..Default::default()
+    };
 
-    engine.set_fps_limit(10);
-
-    engine.run().context("failed to run engine")?;
+    run_engine_sdl3(config)?;
 
     Ok(())
 }

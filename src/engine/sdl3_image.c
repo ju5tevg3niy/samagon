@@ -14,7 +14,7 @@ smgn_sdl_load_texture(SDL_Renderer* renderer, const char* image_path)
 
   if (!texture) {
     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                 "Failed to load image: %s",
+                 "failed to load image: %s",
                  SDL_GetError());
   }
 

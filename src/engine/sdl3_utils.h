@@ -14,7 +14,7 @@
     bool ret = SDL_FUNC(__VA_ARGS__);                                          \
     if (!ret) {                                                                \
       SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,                               \
-                   "Function call " #SDL_FUNC " failed: %s",                   \
+                   "failed to call " #SDL_FUNC ": %s",                         \
                    SDL_GetError());                                            \
       return false;                                                            \
     }                                                                          \

@@ -58,7 +58,7 @@ impl Asset {
         let asset_path = asset_path.as_ref();
 
         let asset_desc: AssetDesc = utils::read_json(asset_path)
-            .with_context(|| format!("Failed to read asset file: {asset_path:?}"))?;
+            .with_context(|| format!("failed to read asset file: {asset_path:?}"))?;
 
         let asset_type = AssetType::from(&asset_desc.asset_type);
 
@@ -84,6 +84,6 @@ impl AssetsManifest {
         let asset_manifest_path = asset_manifest_path.as_ref();
 
         utils::read_json(asset_manifest_path)
-            .with_context(|| format!("Failed to read asset manifest file: {asset_manifest_path:?}"))
+            .with_context(|| format!("failed to read asset manifest file: {asset_manifest_path:?}"))
     }
 }

@@ -7,7 +7,7 @@ use std::process::Command;
 use anyhow::Context;
 
 fn read_env<K: AsRef<OsStr>>(key: K) -> anyhow::Result<String> {
-    env::var(&key).with_context(|| format!("Failed to read {:?} env var", key.as_ref()))
+    env::var(&key).with_context(|| format!("failed to read {:?} env var", key.as_ref()))
 }
 
 fn build_meson_targets<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
@@ -20,7 +20,7 @@ fn build_meson_targets<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
     let buildtype = match debug.as_str() {
         "true" => "debug",
         "false" => "release",
-        other => anyhow::bail!("Environment boolean variable DEBUG contains {other:?}"),
+        other => anyhow::bail!("environment boolean variable DEBUG contains {other:?}"),
     };
 
     let meson_build_dir = out_dir.as_ref().join("meson-build");
@@ -32,17 +32,17 @@ fn build_meson_targets<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
         .arg("--buildtype")
         .arg(buildtype)
         .status()
-        .context("Failed to setup meson build directory")?;
+        .context("failed to setup meson build directory")?;
 
-    anyhow::ensure!(setup_status.success(), "Meson setup failed");
+    anyhow::ensure!(setup_status.success(), "meson setup failed");
 
     let compile_status = Command::new("ninja")
         .arg("-C")
         .arg(meson_build_dir.as_os_str())
         .status()
-        .context("Failed to compile meson build directory")?;
+        .context("failed to compile meson build directory")?;
 
-    anyhow::ensure!(compile_status.success(), "Ninja compilation failed");
+    anyhow::ensure!(compile_status.success(), "ninja compilation failed");
 
     // Add meson output dir to rustc's library search path
     println!("cargo::rustc-link-search={}", meson_build_dir.display());
@@ -90,9 +90,9 @@ fn generate_bindings<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
         .default_enum_style(bindgen::EnumVariation::ModuleConsts)
         .generate()
-        .context("Failed to generate bindings")?
+        .context("failed to generate bindings")?
         .write_to_file(&bindings_path)
-        .context("Failed to write bindings to file")?;
+        .context("failed to write bindings to file")?;
 
     println!();
     println!(
@@ -105,12 +105,12 @@ fn generate_bindings<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
 }
 
 fn main() -> anyhow::Result<()> {
-    let out_dir = read_env("OUT_DIR").context("Failed to get output directory")?;
+    let out_dir = read_env("OUT_DIR").context("failed to get output directory")?;
     let out_dir = PathBuf::from(out_dir);
 
-    build_meson_targets(&out_dir).context("Failed to setup FFI linking")?;
+    build_meson_targets(&out_dir).context("failed to setup FFI linking")?;
 
-    generate_bindings(&out_dir).context("Failed to generate C bindings with bindgen")?;
+    generate_bindings(&out_dir).context("failed to generate C bindings with bindgen")?;
 
     Ok(())
 }

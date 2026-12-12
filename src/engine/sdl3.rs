@@ -14,6 +14,7 @@ use crate::sys;
 
 use super::core::SmgnEvent;
 use super::core::SmgnEventProvider;
+use super::core::SmgnRenderer;
 
 static SDL3_MAIN_THREAD: OnceLock<ThreadId> = OnceLock::new();
 static SDL3_INITIALIZED: AtomicBool = AtomicBool::new(false);
@@ -30,13 +31,13 @@ impl SDL3Wrapper {
         let sdl3_main_thread_id = SDL3_MAIN_THREAD.get_or_init(|| thread_id);
 
         if *sdl3_main_thread_id != thread_id {
-            anyhow::bail!("Attempt to create SDL3 from multiple threads");
+            anyhow::bail!("attempt to create SDL3 from multiple threads");
         }
 
         let was_initialized = SDL3_INITIALIZED.swap(true, Ordering::Acquire);
 
         if was_initialized {
-            anyhow::bail!("Attempt to create SDL3 twice");
+            anyhow::bail!("attempt to create SDL3 twice");
         }
 
         let init_result = unsafe { sys::smgn_sdl_init() };
@@ -44,7 +45,7 @@ impl SDL3Wrapper {
         if !init_result {
             SDL3_INITIALIZED.store(false, Ordering::Release);
 
-            anyhow::bail!("Failed to initialize SDL3");
+            anyhow::bail!("failed to initialize SDL3");
         }
 
         Ok(SDL3Wrapper {
@@ -54,7 +55,7 @@ impl SDL3Wrapper {
 
     pub fn create_window<'sdl>(&'sdl self) -> anyhow::Result<Window<'sdl>> {
         let Some(window_ptr) = NonNull::new(unsafe { sys::smgn_sdl_window_create() }) else {
-            anyhow::bail!("Failed to create SDL3 window");
+            anyhow::bail!("failed to create SDL3 window");
         };
 
         Ok(Window {
@@ -91,7 +92,7 @@ impl<'sdl> Window<'sdl> {
             NonNull::new(unsafe { sys::smgn_sdl_renderer_create(self.window_ptr.as_ptr()) })
         else {
             anyhow::bail!(
-                "Failed to crate SDL3 renderer for window {:?}",
+                "failed to crate SDL3 renderer for window {:?}",
                 self.window_ptr
             );
         };
@@ -116,22 +117,6 @@ pub struct Renderer<'sdl, 'window> {
 }
 
 impl<'sdl, 'window> Renderer<'sdl, 'window> {
-    pub fn render_start(&self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
-        let res = unsafe { sys::smgn_sdl_renderer_start(self.renderer_ptr.as_ptr(), r, g, b) };
-
-        anyhow::ensure!(res, "Failed to start SDL3 rendering");
-
-        Ok(())
-    }
-
-    pub fn render_finish(&self) -> anyhow::Result<()> {
-        let res = unsafe { sys::smgn_sdl_renderer_finish(self.renderer_ptr.as_ptr()) };
-
-        anyhow::ensure!(res, "Failed to finish SDL3 rendering");
-
-        Ok(())
-    }
-
     pub fn render_texture(&self, texture: &Texture) -> anyhow::Result<()> {
         let res = unsafe {
             sys::smgn_sdl_renderer_render_texture(
@@ -140,7 +125,7 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
             )
         };
 
-        anyhow::ensure!(res, "Failed to render SDL3 texture: {texture:#?}");
+        anyhow::ensure!(res, "failed to render SDL3 texture: {texture:#?}");
 
         Ok(())
     }
@@ -150,12 +135,12 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         path: &str,
     ) -> anyhow::Result<Texture<'sdl, 'window, 'renderer>> {
         let c_path =
-            CString::new(path).context("Failed to convert texture file path to C-String")?;
+            CString::new(path).context("failed to convert texture file path to C-String")?;
 
         let Some(texture_ptr) = NonNull::new(unsafe {
             sys::smgn_sdl_load_texture(self.renderer_ptr.as_ptr(), c_path.as_ptr())
         }) else {
-            anyhow::bail!("Failed to load SDL3 texture from file {path:?}");
+            anyhow::bail!("failed to load SDL3 texture from file {path:?}");
         };
 
         Ok(Texture {
@@ -168,6 +153,24 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
 impl Drop for Renderer<'_, '_> {
     fn drop(&mut self) {
         unsafe { sys::smgn_sdl_renderer_nuke(self.renderer_ptr.as_ptr()) };
+    }
+}
+
+impl SmgnRenderer for Renderer<'_, '_> {
+    fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
+        let res = unsafe { sys::smgn_sdl_renderer_start(self.renderer_ptr.as_ptr(), r, g, b) };
+
+        anyhow::ensure!(res, "failed to start SDL3 rendering");
+
+        Ok(())
+    }
+
+    fn render_finish(&mut self) -> anyhow::Result<()> {
+        let res = unsafe { sys::smgn_sdl_renderer_finish(self.renderer_ptr.as_ptr()) };
+
+        anyhow::ensure!(res, "failed to finish SDL3 rendering");
+
+        Ok(())
     }
 }
 

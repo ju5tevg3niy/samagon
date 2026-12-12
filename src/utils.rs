@@ -15,7 +15,7 @@ pub unsafe fn convert_cstr_to_string(cstr: *const c_char) -> String {
     unsafe { CStr::from_ptr(cstr) }
         .to_owned()
         .into_string()
-        .expect("Failed to convert C-string to UTF-8 String")
+        .expect("failed to convert C-string to UTF-8 String")
 }
 
 pub fn read_json<P, T>(file: P) -> anyhow::Result<T>
@@ -24,8 +24,8 @@ where
     T: DeserializeOwned,
 {
     let file_data = fs::read_to_string(&file)
-        .with_context(|| format!("Failed to read JSON file: {:?}", file.as_ref()))?;
+        .with_context(|| format!("failed to read JSON file: {}", file.as_ref().display()))?;
 
     serde_json::from_str(&file_data)
-        .with_context(|| format!("Failed to parse JSON file into {:?}", type_name::<T>()))
+        .with_context(|| format!("failed to parse JSON file into {:?}", type_name::<T>()))
 }

@@ -2,6 +2,9 @@ use anyhow::Context;
 use clap::Parser;
 use simple_logger::SimpleLogger;
 
+use crate::engine::core::SmgnEngineConfig;
+use crate::engine::core::run_engine_sdl3;
+
 pub mod cli;
 pub mod cli_aseprite;
 pub mod constants;
@@ -22,25 +25,23 @@ fn main() -> anyhow::Result<()> {
     use cli::Commands;
     match dbg!(cli).command {
         Commands::Run => {
-            engine::core::SmgnEngine::new()
-                .run()
-                .context("failed to run engine")?;
+            run_engine_sdl3(SmgnEngineConfig::default())?;
         }
         Commands::ReadProject { path } => {
             let project = project::Project::new(&path)
-                .with_context(|| format!("Failed to load project from {path:?}"))?;
+                .with_context(|| format!("failed to load project from {path:?}"))?;
 
             println!("The project is: {project:#?}");
         }
         Commands::ReadAsset { path } => {
             let asset = project::assets::Asset::read(&path)
-                .with_context(|| format!("Failed to load asset from {path:?}"))?;
+                .with_context(|| format!("failed to load asset from {path:?}"))?;
 
             println!("The asset is: {asset:#?}");
         }
         Commands::ReadAseprite { path } => {
             let aseprite_file = samagon_aseprite::read_file(&path)
-                .with_context(|| format!("Failed to read aseprite file from {path:?}"))?;
+                .with_context(|| format!("failed to read aseprite file from {path:?}"))?;
 
             println!("Aseprite file is: {aseprite_file:#?}");
         }

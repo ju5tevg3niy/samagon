@@ -4,55 +4,66 @@ use std::time::Instant;
 
 use anyhow::Context;
 
-use crate::engine::sdl3;
+use crate::engine::sdl3::SDL3Wrapper;
 
 #[derive(Debug)]
-pub struct SmgnEngine {
-    should_quit: bool,
-    fps_update: u16,
-    fps_limit: u16,
-    global_time: f32,
-    frame_num: u64,
+pub struct SmgnEngineConfig {
+    pub fps_update: u16,
+    pub fps_limit: u16,
 }
 
-impl SmgnEngine {
-    pub fn new() -> Self {
+impl Default for SmgnEngineConfig {
+    fn default() -> Self {
+        Self {
+            fps_limit: 60,
+            fps_update: 32,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct SmgnEngineDependencies<'ep, 'rp, E, R> {
+    event_provider: &'ep mut E,
+    renderer: &'rp mut R,
+}
+
+#[derive(Debug)]
+pub struct SmgnEngine<'ep, 'rp, E, R> {
+    should_quit: bool,
+    global_time: f32,
+    frame_num: u64,
+    deps: SmgnEngineDependencies<'ep, 'rp, E, R>,
+    config: SmgnEngineConfig,
+}
+
+impl<'ep, 'rp, E, R> SmgnEngine<'ep, 'rp, E, R>
+where
+    E: SmgnEventProvider,
+    R: SmgnRenderer,
+{
+    pub fn new(config: SmgnEngineConfig, deps: SmgnEngineDependencies<'ep, 'rp, E, R>) -> Self {
         Self {
             should_quit: false,
             global_time: 0.0,
-            fps_limit: 60,
-            fps_update: 32,
             frame_num: 0,
+            config,
+            deps,
         }
     }
 
-    pub fn process_events<E: SmgnEventProvider>(&mut self, event_provider: &mut E) {
-        while let Some(event) = event_provider.get_event() {
+    pub fn process_events(&mut self) -> anyhow::Result<()> {
+        while let Some(event) = self.deps.event_provider.get_event() {
             match event {
                 SmgnEvent::Quit => {
                     self.should_quit = true;
                 }
             }
         }
+
+        Ok(())
     }
 
     pub fn run(&mut self) -> anyhow::Result<()> {
-        let sdl3 = sdl3::SDL3Wrapper::init().context("Failed to init SDL3")?;
-
-        let window = sdl3.create_window().context("Failed to create window")?;
-
-        log::debug!("The window is: {window:#?}");
-
-        let renderer = window
-            .create_renderer()
-            .context("Failed to create renderer")?;
-
-        log::debug!("The renderer is: {renderer:#?}");
-
-        let mut events = sdl3.get_event_provider();
-
-        log::debug!("The event provider is: {events:#?}");
-
         let time_start = Instant::now();
         let mut time_current = time_start;
         let mut time_previous = time_start;
@@ -62,7 +73,7 @@ impl SmgnEngine {
         log::info!("Main loop start");
 
         loop {
-            let secs_per_update = 1.0 / self.fps_update as f32;
+            let secs_per_update = 1.0 / self.config.fps_update as f32;
 
             let frame_delta = (time_current - time_previous).as_secs_f32();
 
@@ -76,7 +87,7 @@ impl SmgnEngine {
                 self.global_time
             );
 
-            self.process_events(&mut events);
+            self.process_events().context("failed to process events")?;
 
             if self.should_quit {
                 break;
@@ -97,15 +108,14 @@ impl SmgnEngine {
                 }
             }
 
-            self.render(&renderer, lag)
-                .context("failed to render frame")?;
+            self.render(lag).context("failed to render frame")?;
 
             if self.should_quit {
                 break;
             }
 
-            if self.fps_limit != 0 {
-                let secs_per_frame = 1.0 / self.fps_limit as f32;
+            if self.config.fps_limit != 0 {
+                let secs_per_frame = 1.0 / self.config.fps_limit as f32;
 
                 let time_next_estimate = time_current + Duration::from_secs_f32(secs_per_frame);
 
@@ -132,7 +142,7 @@ impl SmgnEngine {
         Ok(())
     }
 
-    fn render(&mut self, renderer: &sdl3::Renderer, delta_time: f32) -> anyhow::Result<()> {
+    fn render(&mut self, delta_time: f32) -> anyhow::Result<()> {
         log::trace!("Render! delta: {delta_time:.6}");
 
         let t = self.global_time;
@@ -141,11 +151,13 @@ impl SmgnEngine {
         let g = ((t * 3.0 + 123.0).sin() + 1.0) / 2.0 * 255.0;
         let b = ((t * 2.0 + 67.0).sin() + 1.0) / 2.0 * 255.0;
 
-        renderer
+        self.deps
+            .renderer
             .render_start(r as u8, g as u8, b as u8)
             .context("failed to start rendering")?;
 
-        renderer
+        self.deps
+            .renderer
             .render_finish()
             .context("failed to finish rendering")?;
 
@@ -153,13 +165,7 @@ impl SmgnEngine {
     }
 
     pub fn set_fps_limit(&mut self, limit: u16) {
-        self.fps_limit = limit;
-    }
-}
-
-impl Default for SmgnEngine {
-    fn default() -> Self {
-        Self::new()
+        self.config.fps_limit = limit;
     }
 }
 
@@ -172,11 +178,57 @@ pub trait SmgnEventProvider {
     fn get_event(&mut self) -> Option<SmgnEvent>;
 }
 
+pub trait SmgnRenderer {
+    fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()>;
+
+    fn render_finish(&mut self) -> anyhow::Result<()>;
+}
+
+pub fn run_engine_sdl3(config: SmgnEngineConfig) -> anyhow::Result<()> {
+    let sdl3 = SDL3Wrapper::init().context("failed to init SDL3Wrapper")?;
+
+    let window = sdl3.create_window().context("failed to create window")?;
+
+    log::debug!("The window is: {window:#?}");
+
+    let mut renderer = window
+        .create_renderer()
+        .context("failed to create renderer")?;
+
+    log::debug!("The renderer is: {renderer:#?}");
+
+    let mut events = sdl3.get_event_provider();
+
+    log::debug!("The event provider is: {events:#?}");
+
+    let mut engine = SmgnEngine::new(
+        config,
+        SmgnEngineDependencies {
+            event_provider: &mut events,
+            renderer: &mut renderer,
+        },
+    );
+
+    engine.run()
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
 
     use std::collections::VecDeque;
+
+    struct NullRenderer;
+
+    impl SmgnRenderer for NullRenderer {
+        fn render_start(&mut self, _r: u8, _g: u8, _b: u8) -> anyhow::Result<()> {
+            Ok(())
+        }
+
+        fn render_finish(&mut self) -> anyhow::Result<()> {
+            Ok(())
+        }
+    }
 
     struct TestEventQueueProvider(VecDeque<SmgnEvent>);
 
@@ -188,13 +240,21 @@ mod test {
 
     #[test]
     fn quit_event() {
-        let mut engine = SmgnEngine::new();
+        let mut event_queue = TestEventQueueProvider([SmgnEvent::Quit].into());
+
+        let mut null_renderer = NullRenderer;
+
+        let mut engine = SmgnEngine::new(
+            SmgnEngineConfig::default(),
+            SmgnEngineDependencies {
+                event_provider: &mut event_queue,
+                renderer: &mut null_renderer,
+            },
+        );
 
         assert!(!engine.should_quit);
 
-        let mut event_queue = TestEventQueueProvider([SmgnEvent::Quit].into());
-
-        engine.process_events(&mut event_queue);
+        engine.process_events().unwrap();
 
         assert!(engine.should_quit);
     }

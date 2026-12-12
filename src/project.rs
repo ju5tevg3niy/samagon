@@ -34,23 +34,23 @@ impl Project {
         let root_path = root_path.as_ref();
         if !root_path
             .metadata()
-            .with_context(|| format!("Failed to get metadata for {root_path:?}"))?
+            .with_context(|| format!("failed to get metadata for {root_path:?}"))?
             .is_dir()
         {
-            anyhow::bail!("Project root path is not a directory");
+            anyhow::bail!("project root path is not a directory");
         }
 
         let project_path = root_path.join(PROJECT_ROOT_FILENAME);
 
         let desc: ProjectDesc = utils::read_json(&project_path)
-            .with_context(|| format!("Failed to read project file: {project_path:?}"))?;
+            .with_context(|| format!("failed to read project file: {project_path:?}"))?;
 
         let assets_path = root_path.join(PROJECT_ASSETS_PATH);
 
         let assets_manifest_path = assets_path.join(PROJECT_ASSETS_MANIFEST_FILENAME);
 
         let assets_manifest = AssetsManifest::read(assets_manifest_path)
-            .context("Failed to laod project's asset manifest")?;
+            .context("failed to laod project's asset manifest")?;
 
         Ok(Self {
             desc,
@@ -73,10 +73,10 @@ mod test {
         let project_file_path = "misc/test_data/project2026.smgn.json";
 
         let project_file_data =
-            fs::read_to_string(project_file_path).expect("Failed to read test project file");
+            fs::read_to_string(project_file_path).expect("failed to read test project file");
 
         let project_desc: ProjectDesc =
-            serde_json::from_str(&project_file_data).expect("Failed to parse test project json");
+            serde_json::from_str(&project_file_data).expect("failed to parse test project json");
 
         assert_eq!(project_desc.version, 2026);
     }
@@ -85,7 +85,7 @@ mod test {
     fn read_project_from_root_path() {
         let project_root_path = "misc/test_data/test_project2026";
 
-        let project = Project::new(project_root_path).expect("Failed to read project");
+        let project = Project::new(project_root_path).expect("failed to read project");
 
         assert_eq!(project.desc.version, 2026);
         assert_eq!(project.assets_manifest.files, ["test_guy", "test_sprite",]);
@@ -102,7 +102,7 @@ mod test {
         let assets_manifest_path = "misc/test_data/manifest2026.smgn.json";
 
         let assets_manifest = AssetsManifest::read(assets_manifest_path)
-            .expect("Failed to read test asset manifest file");
+            .expect("failed to read test asset manifest file");
 
         assert_eq!(assets_manifest.version, 2026);
         assert_eq!(assets_manifest.files, ["test", "asset", "files"]);
