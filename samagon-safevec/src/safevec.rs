@@ -13,7 +13,7 @@ pub struct GenIdx {
 #[derive(Debug, PartialEq, Eq)]
 pub struct SafeVec<T> {
     data: Vec<T>,
-    gen: Vec<GenIdx>,
+    gen_idxes: Vec<GenIdx>,
     outer2inner: Vec<usize>,
     first_unused: usize,
 }
@@ -28,7 +28,7 @@ impl<T> SafeVec<T> {
         Self {
             first_unused: 0,
             data: Vec::with_capacity(capacity),
-            gen: Vec::with_capacity(capacity),
+            gen_idxes: Vec::with_capacity(capacity),
             outer2inner: Vec::with_capacity(capacity),
         }
     }
@@ -46,7 +46,7 @@ impl<T> SafeVec<T> {
             Ordering::Equal => {
                 // We are full, we use data_len as both inner & outer index
                 self.data.push(data);
-                self.gen.push(GenIdx {
+                self.gen_idxes.push(GenIdx {
                     generation: 0,
                     outer_idx: data_len,
                 });
@@ -59,7 +59,7 @@ impl<T> SafeVec<T> {
             }
         }
         // take unused gen_idx and mark it as used
-        let gidx = self.gen[first_unused];
+        let gidx = self.gen_idxes[first_unused];
         self.first_unused += 1;
         gidx
     }
@@ -70,7 +70,7 @@ impl<T> SafeVec<T> {
     /// Time: O(1)
     pub fn remove(&mut self, gen_idx: GenIdx) -> bool {
         let inner_idx = self.outer2inner[gen_idx.outer_idx];
-        let stored_gen_idx = &mut self.gen[inner_idx];
+        let stored_gen_idx = &mut self.gen_idxes[inner_idx];
         if *stored_gen_idx != gen_idx {
             // double free or something else is wrong
             return false;
@@ -79,10 +79,10 @@ impl<T> SafeVec<T> {
         let l = inner_idx;
         self.first_unused -= 1;
         let r = self.first_unused;
-        self.outer2inner[self.gen[l].outer_idx] = r;
-        self.outer2inner[self.gen[r].outer_idx] = l;
+        self.outer2inner[self.gen_idxes[l].outer_idx] = r;
+        self.outer2inner[self.gen_idxes[r].outer_idx] = l;
         self.data.swap(l, r);
-        self.gen.swap(l, r);
+        self.gen_idxes.swap(l, r);
         true
     }
 
@@ -91,7 +91,7 @@ impl<T> SafeVec<T> {
     /// Time: O(1)
     pub fn get(&self, gen_idx: GenIdx) -> Option<&T> {
         let inner_idx = self.outer2inner[gen_idx.outer_idx];
-        let stored_gen_idx = self.gen[inner_idx];
+        let stored_gen_idx = self.gen_idxes[inner_idx];
         if stored_gen_idx == gen_idx {
             Some(&self.data[inner_idx])
         } else {
@@ -104,7 +104,7 @@ impl<T> SafeVec<T> {
     /// Time: O(1)
     pub fn get_mut(&mut self, gen_idx: GenIdx) -> Option<&mut T> {
         let inner_idx = self.outer2inner[gen_idx.outer_idx];
-        let stored_gen_idx = self.gen[inner_idx];
+        let stored_gen_idx = self.gen_idxes[inner_idx];
         if stored_gen_idx == gen_idx {
             Some(&mut self.data[inner_idx])
         } else {
