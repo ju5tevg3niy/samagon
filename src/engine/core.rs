@@ -1,10 +1,12 @@
+use std::rc::Rc;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
 
 use anyhow::Context;
 
-use crate::engine::sdl3::SDL3Wrapper;
+use super::sdl3::SDL3RendererWrapper;
+use super::sdl3::SDL3Wrapper;
 
 #[derive(Debug)]
 pub struct SmgnEngineConfig {
@@ -28,12 +30,17 @@ pub struct SmgnEngineDependencies<'ep, 'rp, E, R> {
 }
 
 #[derive(Debug)]
-pub struct SmgnEngine<'ep, 'rp, E, R> {
+pub struct SmgnEngine<'ep, 'rp, E, R>
+where
+    E: SmgnEventProvider,
+    R: SmgnRenderer,
+{
     should_quit: bool,
     global_time: f32,
     frame_num: u64,
     deps: SmgnEngineDependencies<'ep, 'rp, E, R>,
     config: SmgnEngineConfig,
+    test_texture: Option<Rc<R::TextureHandle>>,
 }
 
 impl<'ep, 'rp, E, R> SmgnEngine<'ep, 'rp, E, R>
@@ -48,6 +55,7 @@ where
             frame_num: 0,
             config,
             deps,
+            test_texture: None,
         }
     }
 
@@ -139,6 +147,24 @@ where
     fn update(&mut self, delta_time: f32) -> anyhow::Result<()> {
         log::trace!("Update! delta: {delta_time:.6}");
 
+        if self.test_texture.is_none() && self.global_time >= 1.0 && self.global_time < 5.0 {
+            let tt = self
+                .deps
+                .renderer
+                .load_texture_from_file("misc/test_data/test_project2026/assets/test_guy.png")
+                .context("failed to load test texture")?;
+
+            self.test_texture = Some(tt);
+        }
+
+        if self.test_texture.is_some() && self.global_time >= 5.0 {
+            self.test_texture = None;
+        }
+
+        if self.global_time >= 9.0 {
+            self.should_quit = true;
+        }
+
         Ok(())
     }
 
@@ -155,6 +181,10 @@ where
             .renderer
             .render_start(r as u8, g as u8, b as u8)
             .context("failed to start rendering")?;
+
+        if let Some(texture) = self.test_texture.clone() {
+            self.deps.renderer.render_texture(&texture)?;
+        }
 
         self.deps
             .renderer
@@ -179,9 +209,15 @@ pub trait SmgnEventProvider {
 }
 
 pub trait SmgnRenderer {
+    type TextureHandle;
+
     fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()>;
 
     fn render_finish(&mut self) -> anyhow::Result<()>;
+
+    fn load_texture_from_file(&mut self, path: &str) -> anyhow::Result<Rc<Self::TextureHandle>>;
+
+    fn render_texture(&mut self, texture: &Self::TextureHandle) -> anyhow::Result<()>;
 }
 
 pub fn run_engine_sdl3(config: SmgnEngineConfig) -> anyhow::Result<()> {
@@ -201,11 +237,12 @@ pub fn run_engine_sdl3(config: SmgnEngineConfig) -> anyhow::Result<()> {
 
     log::debug!("The event provider is: {events:#?}");
 
+    let mut rwrapper = SDL3RendererWrapper::new(&mut renderer);
     let mut engine = SmgnEngine::new(
         config,
         SmgnEngineDependencies {
             event_provider: &mut events,
-            renderer: &mut renderer,
+            renderer: &mut rwrapper,
         },
     );
 
@@ -221,11 +258,24 @@ mod test {
     struct NullRenderer;
 
     impl SmgnRenderer for NullRenderer {
+        type TextureHandle = ();
+
         fn render_start(&mut self, _r: u8, _g: u8, _b: u8) -> anyhow::Result<()> {
             Ok(())
         }
 
         fn render_finish(&mut self) -> anyhow::Result<()> {
+            Ok(())
+        }
+
+        fn load_texture_from_file(
+            &mut self,
+            _path: &str,
+        ) -> anyhow::Result<Rc<Self::TextureHandle>> {
+            Ok(Rc::new(()))
+        }
+
+        fn render_texture(&mut self, _texture: &Self::TextureHandle) -> anyhow::Result<()> {
             Ok(())
         }
     }
