@@ -47,8 +47,8 @@ simple_logger.workspace = true
 [dependencies.samagon-aseprite]
 path = "samagon-aseprite"
 
-# [dependencies.samagon-safevec]
-# path = "samagon-safevec"
+[dependencies.samagon-safevec]
+path = "samagon-safevec"
 
 [build-dependencies]
 anyhow.workspace = true

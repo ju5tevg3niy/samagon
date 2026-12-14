@@ -9,6 +9,7 @@ pub mod cli;
 pub mod cli_aseprite;
 pub mod constants;
 pub mod engine;
+pub mod math;
 pub mod project;
 pub mod sys;
 pub mod utils;

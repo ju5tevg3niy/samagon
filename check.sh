@@ -5,7 +5,7 @@ set -xeuo pipefail
 export RUST_BACKTRACE=1
 export CARGO_BUILD_JOBS=2
 
-cargo fmt
+cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo build --workspace
 cargo build --workspace --release

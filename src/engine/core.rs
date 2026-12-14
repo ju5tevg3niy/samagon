@@ -1,9 +1,14 @@
+use std::fmt;
 use std::rc::Rc;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
 
 use anyhow::Context;
+use samagon_safevec::GenIdx;
+
+use crate::engine::ecs::World;
+use crate::math::Vec2f;
 
 use super::sdl3::SDL3RendererWrapper;
 use super::sdl3::SDL3Wrapper;
@@ -29,7 +34,6 @@ pub struct SmgnEngineDependencies<'ep, 'rp, E, R> {
     renderer: &'rp mut R,
 }
 
-#[derive(Debug)]
 pub struct SmgnEngine<'ep, 'rp, E, R>
 where
     E: SmgnEventProvider,
@@ -40,7 +44,8 @@ where
     frame_num: u64,
     deps: SmgnEngineDependencies<'ep, 'rp, E, R>,
     config: SmgnEngineConfig,
-    test_texture: Option<Rc<R::TextureHandle>>,
+    world: World<R>,
+    root: Option<GenIdx>,
 }
 
 impl<'ep, 'rp, E, R> SmgnEngine<'ep, 'rp, E, R>
@@ -55,7 +60,8 @@ where
             frame_num: 0,
             config,
             deps,
-            test_texture: None,
+            world: Default::default(),
+            root: Default::default(),
         }
     }
 
@@ -72,6 +78,10 @@ where
     }
 
     pub fn run(&mut self) -> anyhow::Result<()> {
+        log::info!("Filling world!");
+
+        self.root = Some(fill(&mut self.world, &mut self.deps).context("failed to fill world")?);
+
         let time_start = Instant::now();
         let mut time_current = time_start;
         let mut time_previous = time_start;
@@ -147,24 +157,6 @@ where
     fn update(&mut self, delta_time: f32) -> anyhow::Result<()> {
         log::trace!("Update! delta: {delta_time:.6}");
 
-        if self.test_texture.is_none() && self.global_time >= 1.0 && self.global_time < 5.0 {
-            let tt = self
-                .deps
-                .renderer
-                .load_texture_from_file("misc/test_data/test_project2026/assets/test_guy.png")
-                .context("failed to load test texture")?;
-
-            self.test_texture = Some(tt);
-        }
-
-        if self.test_texture.is_some() && self.global_time >= 5.0 {
-            self.test_texture = None;
-        }
-
-        if self.global_time >= 9.0 {
-            self.should_quit = true;
-        }
-
         Ok(())
     }
 
@@ -182,10 +174,6 @@ where
             .render_start(r as u8, g as u8, b as u8)
             .context("failed to start rendering")?;
 
-        if let Some(texture) = self.test_texture.clone() {
-            self.deps.renderer.render_texture(&texture)?;
-        }
-
         self.deps
             .renderer
             .render_finish()
@@ -199,6 +187,30 @@ where
     }
 }
 
+fn fill<E, R>(
+    world: &mut World<R>,
+    deps: &mut SmgnEngineDependencies<'_, '_, E, R>,
+) -> anyhow::Result<GenIdx>
+where
+    E: SmgnEventProvider,
+    R: SmgnRenderer,
+{
+    let new_entity = world.create();
+
+    *world.textures.get_mut(new_entity).unwrap() = Some(super::ecs::TextureComponent {
+        handle: deps
+            .renderer
+            .load_texture_from_file("misc/test_data/test_project2026/assets/test_guy.png")
+            .context("failed to load texture")?,
+    });
+
+    *world.position2d.get_mut(new_entity).unwrap() = Some(super::ecs::Position2DComponent {
+        pos: Vec2f::new(2.0, 2.0),
+    });
+
+    Ok(new_entity)
+}
+
 #[derive(Debug)]
 pub enum SmgnEvent {
     Quit,
@@ -209,7 +221,7 @@ pub trait SmgnEventProvider {
 }
 
 pub trait SmgnRenderer {
-    type TextureHandle;
+    type TextureHandle: fmt::Debug;
 
     fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()>;
 
