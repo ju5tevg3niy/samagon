@@ -73,3 +73,42 @@ smgn_sdl_renderer_set_vsync(SDL_Renderer* renderer, int vsync)
 
   return true;
 }
+
+bool
+smgn_sdl_renderer_get_current_output_size(SDL_Renderer* renderer,
+                                          int* w,
+                                          int* h)
+{
+  TRACE_FUNC
+
+  CHECK_BOOL(SDL_GetCurrentRenderOutputSize, renderer, w, h);
+
+  return true;
+}
+
+bool
+smgn_sdl_renderer_render_debug_text(SDL_Renderer* renderer,
+                                    float x,
+                                    float y,
+                                    const char* text)
+{
+  TRACE_FUNC
+
+  CHECK_BOOL(SDL_RenderDebugText, renderer, x, y, text);
+
+  return true;
+}
+
+bool
+smgn_sdl_renderer_set_draw_color(SDL_Renderer* renderer,
+                                 uint8_t r,
+                                 uint8_t g,
+                                 uint8_t b,
+                                 uint8_t a)
+{
+  TRACE_FUNC
+
+  CHECK_BOOL(SDL_SetRenderDrawColor, renderer, r, g, b, a);
+
+  return true;
+}

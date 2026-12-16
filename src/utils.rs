@@ -20,7 +20,7 @@ pub unsafe fn convert_cstr_to_string(cstr: *const c_char) -> String {
 }
 
 pub fn convert_str_to_cstring(s: &str) -> anyhow::Result<CString> {
-    CString::new(s).context("failed to create CString")
+    CString::new(s).with_context(|| format!("failed to create CString from {s:?}"))
 }
 
 pub fn read_json<P, T>(file: P) -> anyhow::Result<T>

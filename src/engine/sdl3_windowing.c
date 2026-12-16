@@ -33,3 +33,13 @@ smgn_sdl_window_set_title(SDL_Window* window, const char* title)
 
   return true;
 }
+
+bool
+smgn_sdl_window_set_resizable(SDL_Window* window, bool resizable)
+{
+  TRACE_FUNC
+
+  CHECK_BOOL(SDL_SetWindowResizable, window, resizable);
+
+  return true;
+}

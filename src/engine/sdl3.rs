@@ -13,6 +13,7 @@ use std::thread::ThreadId;
 
 use anyhow::Context;
 
+use crate::math::Size2Di;
 use crate::sys;
 use crate::utils;
 
@@ -155,6 +156,15 @@ impl<'sdl, 'window> Window<'sdl> {
 
         Ok(())
     }
+
+    pub fn set_resizeable(&self, resizable: bool) -> anyhow::Result<()> {
+        let res =
+            unsafe { sys::smgn_sdl_window_set_resizable(self.window_ptr.as_ptr(), resizable) };
+
+        anyhow::ensure!(res, "failed to set window resizable flag");
+
+        Ok(())
+    }
 }
 
 impl Drop for Window<'_> {
@@ -225,7 +235,60 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
 
         anyhow::ensure!(
             res,
-            "failed to set SDL3 renderer VSync parameter to {vsync:?} ({vsync_int})"
+            "failed to set SDL3 renderer's VSync parameter to {vsync:?} ({vsync_int})"
+        );
+
+        Ok(())
+    }
+
+    pub fn get_current_render_output_size(&self) -> anyhow::Result<Size2Di> {
+        let mut w = MaybeUninit::uninit();
+        let mut h = MaybeUninit::uninit();
+
+        let res = unsafe {
+            sys::smgn_sdl_renderer_get_current_output_size(
+                self.renderer_ptr.as_ptr(),
+                w.as_mut_ptr(),
+                h.as_mut_ptr(),
+            )
+        };
+
+        anyhow::ensure!(res, "failed to get SDL3 renderer's current output size");
+
+        Ok(unsafe {
+            Size2Di {
+                w: w.assume_init(),
+                h: h.assume_init(),
+            }
+        })
+    }
+
+    pub fn render_debug_text(&self, x: f32, y: f32, text: &str) -> anyhow::Result<()> {
+        let ctext = utils::convert_str_to_cstring(text)
+            .context("failed to convert debug text to CString")?;
+
+        let res = unsafe {
+            sys::smgn_sdl_renderer_render_debug_text(
+                self.renderer_ptr.as_ptr(),
+                x,
+                y,
+                ctext.as_ptr(),
+            )
+        };
+
+        anyhow::ensure!(res, "failed to render debug text: {text:?}");
+
+        Ok(())
+    }
+
+    pub fn set_draw_color(&mut self, r: u8, g: u8, b: u8, a: u8) -> anyhow::Result<()> {
+        let res = unsafe {
+            sys::smgn_sdl_renderer_set_draw_color(self.renderer_ptr.as_ptr(), r, g, b, a)
+        };
+
+        anyhow::ensure!(
+            res,
+            "failed to set SDL3 renderer's draw color to {r} {g} {b} {a}"
         );
 
         Ok(())
