@@ -11,7 +11,7 @@ smgn_sdl_init()
   sdl_init_flags |= SDL_INIT_EVENTS;
   sdl_init_flags |= SDL_INIT_VIDEO;
 
-  CALL_N_CHECK(SDL_Init, sdl_init_flags);
+  CHECK_BOOL(SDL_Init, sdl_init_flags);
 
   return true;
 }

@@ -62,6 +62,8 @@ fn build_meson_targets<P: AsRef<Path>>(out_dir: P) -> anyhow::Result<()> {
     println!("cargo::rerun-if-changed=src/engine/sdl3_image.h");
     println!("cargo::rerun-if-changed=src/engine/sdl3_rendering.c");
     println!("cargo::rerun-if-changed=src/engine/sdl3_rendering.h");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_surface.c");
+    println!("cargo::rerun-if-changed=src/engine/sdl3_surface.h");
     println!("cargo::rerun-if-changed=src/engine/sdl3_windowing.c");
     println!("cargo::rerun-if-changed=src/engine/sdl3_windowing.h");
     println!("cargo::rerun-if-changed=src/smgn_utils.h");

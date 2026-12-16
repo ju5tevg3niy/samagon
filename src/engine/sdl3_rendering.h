@@ -22,3 +22,6 @@ smgn_sdl_renderer_render_texture(SDL_Renderer* renderer, SDL_Texture* texture);
 
 void
 smgn_sdl_renderer_nuke_texture(SDL_Texture* texture);
+
+bool
+smgn_sdl_renderer_set_vsync(SDL_Renderer* renderer, int vsync);

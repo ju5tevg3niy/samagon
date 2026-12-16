@@ -1,5 +1,6 @@
 use std::any::type_name;
 use std::ffi::CStr;
+use std::ffi::CString;
 use std::ffi::c_char;
 use std::fs;
 use std::path::Path;
@@ -16,6 +17,10 @@ pub unsafe fn convert_cstr_to_string(cstr: *const c_char) -> String {
         .to_owned()
         .into_string()
         .expect("failed to convert C-string to UTF-8 String")
+}
+
+pub fn convert_str_to_cstring(s: &str) -> anyhow::Result<CString> {
+    CString::new(s).context("failed to create CString")
 }
 
 pub fn read_json<P, T>(file: P) -> anyhow::Result<T>

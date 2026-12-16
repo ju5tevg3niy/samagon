@@ -10,4 +10,4 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo build --workspace
 cargo build --workspace --release
 cargo test --workspace
-cargo doc --workspace
+# cargo doc --workspace

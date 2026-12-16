@@ -14,6 +14,7 @@ use std::thread::ThreadId;
 use anyhow::Context;
 
 use crate::sys;
+use crate::utils;
 
 use super::core::SmgnEvent;
 use super::core::SmgnEventProvider;
@@ -23,11 +24,19 @@ static SDL3_MAIN_THREAD: OnceLock<ThreadId> = OnceLock::new();
 static SDL3_INITIALIZED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Debug)]
+pub enum SDL3VSyncType {
+    Disabled,
+    Adaptive,
+    EveryRefresh,
+    EverySecondRefresh,
+}
+
+#[derive(Debug)]
 pub struct SDL3Wrapper {
     _block_send_sync: PhantomData<*mut ()>,
 }
 
-impl SDL3Wrapper {
+impl<'sdl> SDL3Wrapper {
     pub fn init() -> anyhow::Result<Self> {
         let thread_id = thread::current().id();
 
@@ -56,7 +65,7 @@ impl SDL3Wrapper {
         })
     }
 
-    pub fn create_window<'sdl>(&'sdl self) -> anyhow::Result<Window<'sdl>> {
+    pub fn create_window(&'sdl self) -> anyhow::Result<Window<'sdl>> {
         let Some(window_ptr) = NonNull::new(unsafe { sys::smgn_sdl_window_create() }) else {
             anyhow::bail!("failed to create SDL3 window");
         };
@@ -67,11 +76,28 @@ impl SDL3Wrapper {
         })
     }
 
-    pub fn get_event_provider<'sdl>(&'sdl self) -> SDL3EventProvider<'sdl> {
+    pub fn get_event_provider(&'sdl self) -> SDL3EventProvider<'sdl> {
         SDL3EventProvider {
             _sdl: PhantomData,
             event_buf: Default::default(),
         }
+    }
+
+    pub fn create_surface(&'sdl self, width: i32, height: i32) -> anyhow::Result<Surface<'sdl>> {
+        let Some(surface_ptr) = NonNull::new(unsafe {
+            sys::smgn_sdl_surface_create(
+                width,
+                height,
+                sys::SDL_PixelFormat::SDL_PIXELFORMAT_RGBA8888,
+            )
+        }) else {
+            anyhow::bail!("failed to create SDL3 surface");
+        };
+
+        Ok(Surface {
+            surface_ptr,
+            _sdl: PhantomData,
+        })
     }
 }
 
@@ -84,13 +110,25 @@ impl Drop for SDL3Wrapper {
 }
 
 #[derive(Debug)]
+pub struct Surface<'sdl> {
+    surface_ptr: NonNull<sys::SDL_Surface>,
+    _sdl: PhantomData<&'sdl SDL3Wrapper>,
+}
+
+impl Drop for Surface<'_> {
+    fn drop(&mut self) {
+        unsafe { sys::smgn_sdl_surface_nuke(self.surface_ptr.as_ptr()) };
+    }
+}
+
+#[derive(Debug)]
 pub struct Window<'sdl> {
     window_ptr: NonNull<sys::SDL_Window>,
     _sdl: PhantomData<&'sdl SDL3Wrapper>,
 }
 
-impl<'sdl> Window<'sdl> {
-    pub fn create_renderer<'window>(&'window self) -> anyhow::Result<Renderer<'sdl, 'window>> {
+impl<'sdl, 'window> Window<'sdl> {
+    pub fn create_renderer(&'window self) -> anyhow::Result<Renderer<'sdl, 'window>> {
         let Some(renderer_ptr) =
             NonNull::new(unsafe { sys::smgn_sdl_renderer_create(self.window_ptr.as_ptr()) })
         else {
@@ -104,6 +142,18 @@ impl<'sdl> Window<'sdl> {
             renderer_ptr,
             _window: PhantomData,
         })
+    }
+
+    pub fn set_title(&self, title: &str) -> anyhow::Result<()> {
+        let title =
+            utils::convert_str_to_cstring(title).context("failed to convert title to CString")?;
+
+        let res =
+            unsafe { sys::smgn_sdl_window_set_title(self.window_ptr.as_ptr(), title.as_ptr()) };
+
+        anyhow::ensure!(res, "failed to set window title");
+
+        Ok(())
     }
 }
 
@@ -133,7 +183,7 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         Ok(())
     }
 
-    pub fn load_texture(&self, path: &str) -> anyhow::Result<NonNull<sys::SDL_Texture>> {
+    pub fn load_texture_from_file(&self, path: &str) -> anyhow::Result<NonNull<sys::SDL_Texture>> {
         let c_path =
             CString::new(path).context("failed to convert texture file path to C-String")?;
 
@@ -146,7 +196,7 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         Ok(texture_ptr)
     }
 
-    fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
+    pub fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
         let res = unsafe { sys::smgn_sdl_renderer_start(self.renderer_ptr.as_ptr(), r, g, b) };
 
         anyhow::ensure!(res, "failed to start SDL3 rendering");
@@ -154,10 +204,29 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         Ok(())
     }
 
-    fn render_finish(&mut self) -> anyhow::Result<()> {
+    pub fn render_finish(&mut self) -> anyhow::Result<()> {
         let res = unsafe { sys::smgn_sdl_renderer_finish(self.renderer_ptr.as_ptr()) };
 
         anyhow::ensure!(res, "failed to finish SDL3 rendering");
+
+        Ok(())
+    }
+
+    pub fn set_vsync(&self, vsync: SDL3VSyncType) -> anyhow::Result<()> {
+        let vsync_int = match vsync {
+            SDL3VSyncType::Disabled => 0,
+            SDL3VSyncType::Adaptive => -1,
+            SDL3VSyncType::EveryRefresh => 1,
+            SDL3VSyncType::EverySecondRefresh => 2,
+        };
+
+        let res =
+            unsafe { sys::smgn_sdl_renderer_set_vsync(self.renderer_ptr.as_ptr(), vsync_int) };
+
+        anyhow::ensure!(
+            res,
+            "failed to set SDL3 renderer VSync parameter to {vsync:?} ({vsync_int})"
+        );
 
         Ok(())
     }
@@ -169,6 +238,7 @@ impl Drop for Renderer<'_, '_> {
     }
 }
 
+#[derive(Debug)]
 pub struct SDL3RendererWrapper<'sdl, 'window, 'renderer> {
     inner: &'renderer mut Renderer<'sdl, 'window>,
     textures: HashMap<String, Rc<Texture<'sdl, 'window, 'renderer>>>,
@@ -204,7 +274,7 @@ impl<'sdl, 'window, 'renderer> SmgnRenderer for SDL3RendererWrapper<'sdl, 'windo
                 occupied_entry.get().clone()
             }
             Entry::Vacant(vacant_entry) => {
-                let texture_ptr = self.inner.load_texture(path)?;
+                let texture_ptr = self.inner.load_texture_from_file(path)?;
 
                 let texture_rc = Rc::new(Texture {
                     texture_ptr,

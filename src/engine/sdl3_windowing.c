@@ -1,7 +1,5 @@
 #include "sdl3_windowing.h"
 #include "sdl3_utils.h"
-#include <SDL3/SDL_error.h>
-#include <SDL3/SDL_log.h>
 #include <SDL3/SDL_video.h>
 
 SDL_Window*
@@ -11,14 +9,9 @@ smgn_sdl_window_create()
 
   SDL_WindowFlags sdl_window_flags = 0;
 
-  SDL_Window* window =
-    SDL_CreateWindow("Samagon", 640, 360, sdl_window_flags);
+  SDL_Window* window;
 
-  if (!window) {
-    SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                 "failed to create window: %s",
-                 SDL_GetError());
-  }
+  CHECK_VAR(window, SDL_CreateWindow, "Samagon", 640, 360, sdl_window_flags);
 
   return window;
 }
@@ -29,4 +22,14 @@ smgn_sdl_window_nuke(SDL_Window* window)
   TRACE_FUNC
 
   SDL_DestroyWindow(window);
+}
+
+bool
+smgn_sdl_window_set_title(SDL_Window* window, const char* title)
+{
+  TRACE_FUNC
+
+  CHECK_BOOL(SDL_SetWindowTitle, window, title);
+
+  return true;
 }
