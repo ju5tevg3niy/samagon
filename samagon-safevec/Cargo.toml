@@ -2,10 +2,3 @@
 name = "samagon-safevec"
 version.workspace = true
 edition = "2024"
-
-[dev-dependencies]
-criterion = "0.5"
-
-[[bench]]
-name = "safevec"
-harness = false
