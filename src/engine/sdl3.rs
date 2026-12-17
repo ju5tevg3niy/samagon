@@ -33,6 +33,11 @@ pub enum SDL3VSyncType {
 }
 
 #[derive(Debug)]
+pub enum SDL3PixelFormat {
+    RGBA8888,
+}
+
+#[derive(Debug)]
 pub struct SDL3Wrapper {
     _block_send_sync: PhantomData<*mut ()>,
 }
@@ -84,15 +89,22 @@ impl<'sdl> SDL3Wrapper {
         }
     }
 
-    pub fn create_surface(&'sdl self, width: i32, height: i32) -> anyhow::Result<Surface<'sdl>> {
-        let Some(surface_ptr) = NonNull::new(unsafe {
-            sys::smgn_sdl_surface_create(
-                width,
-                height,
-                sys::SDL_PixelFormat::SDL_PIXELFORMAT_RGBA8888,
-            )
-        }) else {
-            anyhow::bail!("failed to create SDL3 surface");
+    pub fn create_surface(
+        &'sdl self,
+        width: i32,
+        height: i32,
+        format: SDL3PixelFormat,
+    ) -> anyhow::Result<Surface<'sdl>> {
+        let cformat: sys::SDL_PixelFormat::Type = match format {
+            SDL3PixelFormat::RGBA8888 => sys::SDL_PixelFormat::SDL_PIXELFORMAT_RGBA8888,
+        };
+
+        let Some(surface_ptr) =
+            NonNull::new(unsafe { sys::smgn_sdl_surface_create(width, height, cformat) })
+        else {
+            anyhow::bail!(
+                "failed to create SDL3 surface ({width}x{height} {format:?} ({cformat:#08x}))"
+            );
         };
 
         Ok(Surface {
@@ -241,7 +253,7 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         Ok(())
     }
 
-    pub fn get_current_render_output_size(&self) -> anyhow::Result<Size2Di> {
+    pub fn get_current_output_size(&self) -> anyhow::Result<Size2Di> {
         let mut w = MaybeUninit::uninit();
         let mut h = MaybeUninit::uninit();
 

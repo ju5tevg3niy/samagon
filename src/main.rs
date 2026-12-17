@@ -14,8 +14,16 @@ pub mod project;
 pub mod sys;
 pub mod utils;
 
+fn print_info() {
+    println!("{} {}", env!("CARGO_CRATE_NAME"), env!("CARGO_PKG_VERSION"));
+}
+
 fn main() -> anyhow::Result<()> {
+    print_info();
+
     SimpleLogger::new()
+        .with_level(log::LevelFilter::Info)
+        .with_colors(true)
         .env()
         .without_timestamps()
         .init()

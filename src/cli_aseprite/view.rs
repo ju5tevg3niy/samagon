@@ -58,8 +58,13 @@ impl DebugStrings {
         Ok(())
     }
 
-    fn add_info(&mut self, text: String) {
+    fn add_info_string(&mut self, text: String) {
         self.add_string(0.0, self.next_info_pos as f32, text);
+        self.next_info_pos += 8;
+    }
+
+    fn add_info_str(&mut self, text: &'static str) {
+        self.add_str(0.0, self.next_info_pos as f32, text);
         self.next_info_pos += 8;
     }
 }
@@ -121,7 +126,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
     log::debug!("The renderer is: {renderer:#?}");
 
     let mut output_size = renderer
-        .get_current_render_output_size()
+        .get_current_output_size()
         .context("failed to get renderer's output size")?;
 
     log::debug!("Renderer's output size: {output_size:#?}");
@@ -148,13 +153,14 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
         log::trace!("Frame #{frame_num}, delta: {frame_delta:.6}");
 
         output_size = renderer
-            .get_current_render_output_size()
+            .get_current_output_size()
             .context("failed to get renderer's output size")?;
 
-        debug_strings.add_info(format!("Frame #{frame_num}"));
-        debug_strings.add_info(format!("FPS: {}", fps_counter.get_fps()));
-        debug_strings.add_info(format!("Frame time: {frame_delta}"));
-        debug_strings.add_info(format!("Renderer current output size: {output_size:?}"));
+        debug_strings.add_info_string(format!("Frame #{frame_num}"));
+        debug_strings.add_info_string(format!("FPS: {}", fps_counter.get_fps()));
+        debug_strings.add_info_string(format!("Frame time: {frame_delta}"));
+        debug_strings.add_info_string(format!("Renderer current output size: {output_size:?}"));
+        debug_strings.add_info_str("Это тестовый текст не в ASCII кодировке");
 
         while let Some(event) = events.get_event() {
             match event {
