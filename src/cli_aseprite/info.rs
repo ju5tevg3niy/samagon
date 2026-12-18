@@ -22,15 +22,15 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
 
     println!("File: {}", args.path.display());
 
-    println!("Frames: {}", file.header.frame_count.0);
-    println!("Width: {}", file.header.width.0);
-    println!("Height: {}", file.header.height.0);
+    println!("Frames: {}", file.header.frame_count);
+    println!("Width: {}", file.header.width);
+    println!("Height: {}", file.header.height);
 
     let color_depth_name = get_color_depth_name(file.header.color_depth);
 
     println!(
         "Color depth: {color_depth_name} ({})",
-        file.header.color_depth.0
+        file.header.color_depth
     );
 
     println!("Frames:");
@@ -38,7 +38,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
     for (frame_idx, frame) in file.frames.iter().enumerate() {
         println!("  Frame #{frame_idx}");
 
-        println!("  Duration: {}", frame.header.duration_milliseconds.0);
+        println!("  Duration: {}", frame.header.duration_milliseconds);
         println!("  Chunks: {}", frame.actual_chunk_count);
 
         for (chunk_idx, chunk) in frame.chunks.iter().enumerate() {
@@ -48,7 +48,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
 
             println!(
                 "      Type: {chunk_name} ({:#06x})",
-                chunk.header.chunk_type.0
+                chunk.header.chunk_type
             );
 
             match chunk.data {
@@ -56,7 +56,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
                     ref packet_count,
                     ref packets,
                 } => {
-                    println!("      Packet count: {}", packet_count.0);
+                    println!("      Packet count: {packet_count}");
 
                     for (packet_idx, packet) in packets.iter().enumerate() {
                         println!("        Packet #{packet_idx}");
@@ -71,11 +71,8 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
                 } => {
                     let profile_type_name = get_color_profile_name(profile_type);
 
-                    println!(
-                        "      Profile type: {profile_type_name} ({})",
-                        profile_type.0
-                    );
-                    println!("      Gamma: {}.{}", gamma.integer.0, gamma.fractional.0);
+                    println!("      Profile type: {profile_type_name} ({profile_type})");
+                    println!("      Gamma: {}.{}", gamma.integer, gamma.fractional);
                     println!("      Flags:");
                     println!(
                         "        Special fixed gamma: {}",
@@ -96,13 +93,13 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
                     let layer_type_name = get_layer_type_name(layer_type);
                     let blend_mode_name = get_blend_mode_name(blend_mode);
 
-                    println!("      Layer type: {layer_type_name} ({})", layer_type.0);
-                    println!("      Layer child level: {}", child_level.0);
-                    println!("      Blend mode: {blend_mode_name} ({})", blend_mode.0);
-                    println!("      Opacity: {}", opacity.0);
+                    println!("      Layer type: {layer_type_name} ({layer_type})");
+                    println!("      Layer child level: {child_level}");
+                    println!("      Blend mode: {blend_mode_name} ({blend_mode})");
+                    println!("      Opacity: {opacity}");
                     println!("      Name: {}", name.actual_string);
                     if let Some(tileset_index) = tileset_index {
-                        println!("      Tileset index: {}", tileset_index.0);
+                        println!("      Tileset index: {tileset_index}");
                     } else {
                         println!("      Tileset index: None");
                     }
@@ -153,24 +150,24 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
                 } => {
                     let cel_type_name = get_cel_type_name(cel_type);
 
-                    println!("      Layer index: {}", layer_index.0);
-                    println!("      X position: {}", x.0);
-                    println!("      Y position: {}", y.0);
-                    println!("      Opacity level: {}", opacity_level.0);
-                    println!("      Cel type: {cel_type_name} ({})", cel_type.0);
-                    println!("      Z-Index: {}", z_index.0);
+                    println!("      Layer index: {layer_index}");
+                    println!("      X position: {x}");
+                    println!("      Y position: {y}");
+                    println!("      Opacity level: {opacity_level}");
+                    println!("      Cel type: {cel_type_name} ({cel_type})");
+                    println!("      Z-Index: {z_index}");
 
                     match data {
                         AsepriteCelData::Raw { width, height, .. } => {
-                            println!("      Width: {}", width.0);
-                            println!("      Height: {}", height.0);
+                            println!("      Width: {width}");
+                            println!("      Height: {height}");
                         }
                         AsepriteCelData::LinkedCel { frame_position } => {
-                            println!("      Frame position to link with: {}", frame_position.0);
+                            println!("      Frame position to link with: {frame_position}");
                         }
                         AsepriteCelData::CompressedImage { width, height, .. } => {
-                            println!("      Width: {}", width.0);
-                            println!("      Height: {}", height.0);
+                            println!("      Width: {width}");
+                            println!("      Height: {height}");
                         }
                         AsepriteCelData::CompressedTilemap {
                             width,
@@ -182,15 +179,14 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
                             diagonal_flip_bitmask,
                             ..
                         } => {
-                            println!("      Width: {}", width.0);
-                            println!("      Height: {}", height.0);
-                            println!("      Bits per tile: {}", bits_per_tile.0);
-                            println!("      Bitmask for tile ID: {}", tile_id_bitmask.0);
-                            println!("      Bitmask for X flip: {}", x_flip_bitmask.0);
-                            println!("      Bitmask for Y flip: {}", y_flip_bitmask.0);
+                            println!("      Width: {width}");
+                            println!("      Height: {height}");
+                            println!("      Bits per tile: {bits_per_tile}");
+                            println!("      Bitmask for tile ID: {tile_id_bitmask}");
+                            println!("      Bitmask for X flip: {x_flip_bitmask}");
+                            println!("      Bitmask for Y flip: {y_flip_bitmask}");
                             println!(
-                                "      Bitmask for diagonal flip (swap X/Y): {}",
-                                diagonal_flip_bitmask.0
+                                "      Bitmask for diagonal flip (swap X/Y): {diagonal_flip_bitmask}"
                             );
                         }
                     }

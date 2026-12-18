@@ -143,8 +143,8 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
 
     let image_surface = sdl3
         .create_surface(
-            file.header.width.0 as i32,
-            file.header.height.0 as i32,
+            file.header.width as i32,
+            file.header.height as i32,
             SDL3PixelFormat::RGBA32,
         )
         .context("failed to create SDL3 surface for Aseprite image rendering")?;
@@ -176,11 +176,11 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
                     image_surface
                         .write_pixels(
                             &pixel_data_raw,
-                            width.0 as i32,
-                            height.0 as i32,
+                            *width as i32,
+                            *height as i32,
                             SDL3PixelFormat::RGBA32,
-                            x.0 as i32,
-                            y.0 as i32,
+                            x as i32,
+                            y as i32,
                         )
                         .with_context(|| {
                             format!(

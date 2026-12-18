@@ -145,7 +145,7 @@ impl Surface<'_> {
 
         anyhow::ensure!(
             expected_byte_count == actual_byte_count,
-            "pixel data's byte count mismatch: expected {}, found {}",
+            "pixel data byte count mismatch: expected {}, found {}",
             expected_byte_count,
             actual_byte_count
         );

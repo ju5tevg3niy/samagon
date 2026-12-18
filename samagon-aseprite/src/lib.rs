@@ -7,71 +7,71 @@ use anyhow::Context;
 
 pub mod utils;
 
-pub const ASEPRITE_HEADER_FLAG_LAYER_OPACITY_VALID: AsepriteDword = AsepriteDword(1);
-pub const ASEPRITE_HEADER_FLAG_LAYER_BLEND_MODE_OPACITY_VALID: AsepriteDword = AsepriteDword(2);
-pub const ASEPRITE_HEADER_FLAG_LAYER_HAS_UUID: AsepriteDword = AsepriteDword(4);
+pub const ASEPRITE_HEADER_FLAG_LAYER_OPACITY_VALID: FlagsDword = FlagsDword(1);
+pub const ASEPRITE_HEADER_FLAG_LAYER_BLEND_MODE_OPACITY_VALID: FlagsDword = FlagsDword(2);
+pub const ASEPRITE_HEADER_FLAG_LAYER_HAS_UUID: FlagsDword = FlagsDword(4);
 
-pub const ASEPRITE_HEADER_COLOR_DEPTH_RGBA: AsepriteWord = AsepriteWord(32);
-pub const ASEPRITE_HEADER_COLOR_DEPTH_GRAYSCALE: AsepriteWord = AsepriteWord(16);
-pub const ASEPRITE_HEADER_COLOR_DEPTH_INDEXED: AsepriteWord = AsepriteWord(8);
+pub const ASEPRITE_HEADER_COLOR_DEPTH_RGBA: AsepriteWord = 32;
+pub const ASEPRITE_HEADER_COLOR_DEPTH_GRAYSCALE: AsepriteWord = 16;
+pub const ASEPRITE_HEADER_COLOR_DEPTH_INDEXED: AsepriteWord = 8;
 
-pub const ASEPRITE_CHUNK_OLD_PALETTE: AsepriteWord = AsepriteWord(0x0004);
-pub const ASEPRITE_CHUNK_OLD_PALETTE_6BIT: AsepriteWord = AsepriteWord(0x0011);
-pub const ASEPRITE_CHUNK_LAYER: AsepriteWord = AsepriteWord(0x2004);
-pub const ASEPRITE_CHUNK_CEL: AsepriteWord = AsepriteWord(0x2005);
-pub const ASEPRITE_CHUNK_CEL_EXTRA: AsepriteWord = AsepriteWord(0x2006);
-pub const ASEPRITE_CHUNK_COLOR_PROFILE: AsepriteWord = AsepriteWord(0x2007);
-pub const ASEPRITE_CHUNK_EXTERNAL_FILES: AsepriteWord = AsepriteWord(0x2008);
-pub const ASEPRITE_CHUNK_MASK: AsepriteWord = AsepriteWord(0x2016);
-pub const ASEPRITE_CHUNK_PATH: AsepriteWord = AsepriteWord(0x2017);
-pub const ASEPRITE_CHUNK_TAGS: AsepriteWord = AsepriteWord(0x2018);
-pub const ASEPRITE_CHUNK_PALETTE: AsepriteWord = AsepriteWord(0x2019);
-pub const ASEPRITE_CHUNK_USER_DATA: AsepriteWord = AsepriteWord(0x2020);
-pub const ASEPRITE_CHUNK_SLICE: AsepriteWord = AsepriteWord(0x2022);
-pub const ASEPRITE_CHUNK_TILESET: AsepriteWord = AsepriteWord(0x2023);
+pub const ASEPRITE_CHUNK_OLD_PALETTE: AsepriteWord = 0x0004;
+pub const ASEPRITE_CHUNK_OLD_PALETTE_6BIT: AsepriteWord = 0x0011;
+pub const ASEPRITE_CHUNK_LAYER: AsepriteWord = 0x2004;
+pub const ASEPRITE_CHUNK_CEL: AsepriteWord = 0x2005;
+pub const ASEPRITE_CHUNK_CEL_EXTRA: AsepriteWord = 0x2006;
+pub const ASEPRITE_CHUNK_COLOR_PROFILE: AsepriteWord = 0x2007;
+pub const ASEPRITE_CHUNK_EXTERNAL_FILES: AsepriteWord = 0x2008;
+pub const ASEPRITE_CHUNK_MASK: AsepriteWord = 0x2016;
+pub const ASEPRITE_CHUNK_PATH: AsepriteWord = 0x2017;
+pub const ASEPRITE_CHUNK_TAGS: AsepriteWord = 0x2018;
+pub const ASEPRITE_CHUNK_PALETTE: AsepriteWord = 0x2019;
+pub const ASEPRITE_CHUNK_USER_DATA: AsepriteWord = 0x2020;
+pub const ASEPRITE_CHUNK_SLICE: AsepriteWord = 0x2022;
+pub const ASEPRITE_CHUNK_TILESET: AsepriteWord = 0x2023;
 
-pub const ASEPRITE_LAYER_TYPE_NORMAL: AsepriteWord = AsepriteWord(0);
-pub const ASEPRITE_LAYER_TYPE_GROUP: AsepriteWord = AsepriteWord(1);
-pub const ASEPRITE_LAYER_TYPE_TILEMAP: AsepriteWord = AsepriteWord(2);
+pub const ASEPRITE_LAYER_TYPE_NORMAL: AsepriteWord = 0;
+pub const ASEPRITE_LAYER_TYPE_GROUP: AsepriteWord = 1;
+pub const ASEPRITE_LAYER_TYPE_TILEMAP: AsepriteWord = 2;
 
-pub const ASEPRITE_CEL_TYPE_RAW: AsepriteWord = AsepriteWord(0);
-pub const ASEPRITE_CEL_TYPE_LINKED_CEL: AsepriteWord = AsepriteWord(1);
-pub const ASEPRITE_CEL_TYPE_COMPRESSED_IMAGE: AsepriteWord = AsepriteWord(2);
-pub const ASEPRITE_CEL_TYPE_COMPRESSED_TILEMAP: AsepriteWord = AsepriteWord(3);
+pub const ASEPRITE_CEL_TYPE_RAW: AsepriteWord = 0;
+pub const ASEPRITE_CEL_TYPE_LINKED_CEL: AsepriteWord = 1;
+pub const ASEPRITE_CEL_TYPE_COMPRESSED_IMAGE: AsepriteWord = 2;
+pub const ASEPRITE_CEL_TYPE_COMPRESSED_TILEMAP: AsepriteWord = 3;
 
-pub const ASEPRITE_LAYER_FLAG_VISIBLE: AsepriteWord = AsepriteWord(1);
-pub const ASEPRITE_LAYER_FLAG_EDITABLE: AsepriteWord = AsepriteWord(2);
-pub const ASEPRITE_LAYER_FLAG_LOCK_MOVEMENT: AsepriteWord = AsepriteWord(4);
-pub const ASEPRITE_LAYER_FLAG_BACKGROUND: AsepriteWord = AsepriteWord(8);
-pub const ASEPRITE_LAYER_FLAG_PREFER_LINKED_CELS: AsepriteWord = AsepriteWord(16);
-pub const ASEPRITE_LAYER_FLAG_LAYER_GROUP_DISPLAY_COLLAPSED: AsepriteWord = AsepriteWord(32);
-pub const ASEPRITE_LAYER_FLAG_REFERENCE_LAYER: AsepriteWord = AsepriteWord(64);
+pub const ASEPRITE_LAYER_FLAG_VISIBLE: FlagsWord = FlagsWord(1);
+pub const ASEPRITE_LAYER_FLAG_EDITABLE: FlagsWord = FlagsWord(2);
+pub const ASEPRITE_LAYER_FLAG_LOCK_MOVEMENT: FlagsWord = FlagsWord(4);
+pub const ASEPRITE_LAYER_FLAG_BACKGROUND: FlagsWord = FlagsWord(8);
+pub const ASEPRITE_LAYER_FLAG_PREFER_LINKED_CELS: FlagsWord = FlagsWord(16);
+pub const ASEPRITE_LAYER_FLAG_LAYER_GROUP_DISPLAY_COLLAPSED: FlagsWord = FlagsWord(32);
+pub const ASEPRITE_LAYER_FLAG_REFERENCE_LAYER: FlagsWord = FlagsWord(64);
 
-pub const ASEPRITE_LAYER_BLEND_MODE_NORMAL: AsepriteWord = AsepriteWord(0);
-pub const ASEPRITE_LAYER_BLEND_MODE_MULTIPLY: AsepriteWord = AsepriteWord(1);
-pub const ASEPRITE_LAYER_BLEND_MODE_SCREEN: AsepriteWord = AsepriteWord(2);
-pub const ASEPRITE_LAYER_BLEND_MODE_OVERLAY: AsepriteWord = AsepriteWord(3);
-pub const ASEPRITE_LAYER_BLEND_MODE_DARKEN: AsepriteWord = AsepriteWord(4);
-pub const ASEPRITE_LAYER_BLEND_MODE_LIGHTEN: AsepriteWord = AsepriteWord(5);
-pub const ASEPRITE_LAYER_BLEND_MODE_COLOR_DODGE: AsepriteWord = AsepriteWord(6);
-pub const ASEPRITE_LAYER_BLEND_MODE_COLOR_BURN: AsepriteWord = AsepriteWord(7);
-pub const ASEPRITE_LAYER_BLEND_MODE_HARD_LIGHT: AsepriteWord = AsepriteWord(8);
-pub const ASEPRITE_LAYER_BLEND_MODE_SOFT_LIGHT: AsepriteWord = AsepriteWord(9);
-pub const ASEPRITE_LAYER_BLEND_MODE_DIFFERENCE: AsepriteWord = AsepriteWord(10);
-pub const ASEPRITE_LAYER_BLEND_MODE_EXCLUSION: AsepriteWord = AsepriteWord(11);
-pub const ASEPRITE_LAYER_BLEND_MODE_HUE: AsepriteWord = AsepriteWord(12);
-pub const ASEPRITE_LAYER_BLEND_MODE_SATURATION: AsepriteWord = AsepriteWord(13);
-pub const ASEPRITE_LAYER_BLEND_MODE_COLOR: AsepriteWord = AsepriteWord(14);
-pub const ASEPRITE_LAYER_BLEND_MODE_LUMINOSITY: AsepriteWord = AsepriteWord(15);
-pub const ASEPRITE_LAYER_BLEND_MODE_ADDITION: AsepriteWord = AsepriteWord(16);
-pub const ASEPRITE_LAYER_BLEND_MODE_SUBTRACT: AsepriteWord = AsepriteWord(17);
-pub const ASEPRITE_LAYER_BLEND_MODE_DIVIDE: AsepriteWord = AsepriteWord(18);
+pub const ASEPRITE_LAYER_BLEND_MODE_NORMAL: AsepriteWord = 0;
+pub const ASEPRITE_LAYER_BLEND_MODE_MULTIPLY: AsepriteWord = 1;
+pub const ASEPRITE_LAYER_BLEND_MODE_SCREEN: AsepriteWord = 2;
+pub const ASEPRITE_LAYER_BLEND_MODE_OVERLAY: AsepriteWord = 3;
+pub const ASEPRITE_LAYER_BLEND_MODE_DARKEN: AsepriteWord = 4;
+pub const ASEPRITE_LAYER_BLEND_MODE_LIGHTEN: AsepriteWord = 5;
+pub const ASEPRITE_LAYER_BLEND_MODE_COLOR_DODGE: AsepriteWord = 6;
+pub const ASEPRITE_LAYER_BLEND_MODE_COLOR_BURN: AsepriteWord = 7;
+pub const ASEPRITE_LAYER_BLEND_MODE_HARD_LIGHT: AsepriteWord = 8;
+pub const ASEPRITE_LAYER_BLEND_MODE_SOFT_LIGHT: AsepriteWord = 9;
+pub const ASEPRITE_LAYER_BLEND_MODE_DIFFERENCE: AsepriteWord = 10;
+pub const ASEPRITE_LAYER_BLEND_MODE_EXCLUSION: AsepriteWord = 11;
+pub const ASEPRITE_LAYER_BLEND_MODE_HUE: AsepriteWord = 12;
+pub const ASEPRITE_LAYER_BLEND_MODE_SATURATION: AsepriteWord = 13;
+pub const ASEPRITE_LAYER_BLEND_MODE_COLOR: AsepriteWord = 14;
+pub const ASEPRITE_LAYER_BLEND_MODE_LUMINOSITY: AsepriteWord = 15;
+pub const ASEPRITE_LAYER_BLEND_MODE_ADDITION: AsepriteWord = 16;
+pub const ASEPRITE_LAYER_BLEND_MODE_SUBTRACT: AsepriteWord = 17;
+pub const ASEPRITE_LAYER_BLEND_MODE_DIVIDE: AsepriteWord = 18;
 
-pub const ASEPRITE_COLOR_PROFILE_TYPE_NONE: AsepriteWord = AsepriteWord(0);
-pub const ASEPRITE_COLOR_PROFILE_TYPE_SRGB: AsepriteWord = AsepriteWord(1);
-pub const ASEPRITE_COLOR_PROFILE_TYPE_ICC: AsepriteWord = AsepriteWord(2);
+pub const ASEPRITE_COLOR_PROFILE_TYPE_NONE: AsepriteWord = 0;
+pub const ASEPRITE_COLOR_PROFILE_TYPE_SRGB: AsepriteWord = 1;
+pub const ASEPRITE_COLOR_PROFILE_TYPE_ICC: AsepriteWord = 2;
 
-pub const ASEPRITE_COLOR_PROFILE_FLAG_SPECIAL_FIXED_GAMMA: AsepriteWord = AsepriteWord(1);
+pub const ASEPRITE_COLOR_PROFILE_FLAG_SPECIAL_FIXED_GAMMA: FlagsWord = FlagsWord(1);
 
 #[derive(Debug, PartialEq, Eq)]
 enum PixelFormat {
@@ -88,13 +88,14 @@ pub struct AsepriteParser<'reader, R> {
     bytes_read: usize,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteByte(pub u8);
+pub type AsepriteByte = u8;
+
+pub type AsepriteWord = u16;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteWord(pub u16);
+pub struct FlagsWord(pub AsepriteWord);
 
-impl AsepriteWord {
+impl FlagsWord {
     pub fn contains(&self, other: Self) -> bool {
         let Self(left) = self;
         let Self(right) = other;
@@ -102,13 +103,14 @@ impl AsepriteWord {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteShort(pub i16);
+pub type AsepriteShort = i16;
+
+pub type AsepriteDword = u32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteDword(pub u32);
+pub struct FlagsDword(pub AsepriteDword);
 
-impl AsepriteDword {
+impl FlagsDword {
     pub fn contains(&self, other: Self) -> bool {
         let Self(left) = self;
         let Self(right) = other;
@@ -116,8 +118,7 @@ impl AsepriteDword {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteLong(pub i32);
+pub type AsepriteLong = i32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct AsepriteFixed {
@@ -125,17 +126,13 @@ pub struct AsepriteFixed {
     pub fractional: AsepriteWord,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub struct AsepriteFloat(pub f32);
+pub type AsepriteFloat = f32;
 
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub struct AsepriteDouble(pub f64);
+pub type AsepriteDouble = f64;
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteQword(pub u64);
+pub type AsepriteQword = u64;
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct AsepriteLong64(pub i64);
+pub type AsepriteLong64 = i64;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct AsepriteString {
@@ -179,7 +176,7 @@ pub struct AsepriteHeader {
     pub width: AsepriteWord,
     pub height: AsepriteWord,
     pub color_depth: AsepriteWord,
-    pub flags: AsepriteDword,
+    pub flags: FlagsDword,
     pub speed_ms_deprecated: AsepriteWord,
     pub zero_dword1: AsepriteDword,
     pub zero_dword2: AsepriteDword,
@@ -267,7 +264,7 @@ pub enum AsepriteFrameChunkData {
         packets: Vec<AsepriteFrameChunkOldPalettePacket>,
     },
     Layer {
-        flags: AsepriteWord,
+        flags: FlagsWord,
         layer_type: AsepriteWord,
         child_level: AsepriteWord,
         default_width_ignored: AsepriteWord,
@@ -291,7 +288,7 @@ pub enum AsepriteFrameChunkData {
     },
     ColorProfile {
         profile_type: AsepriteWord,
-        flags: AsepriteWord,
+        flags: FlagsWord,
         gamma: AsepriteFixed,
         zero_reserved: [u8; 8],
         icc_profile: Option<AsepriteFrameChunkColorProfileICCProfile>,
@@ -358,33 +355,33 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
     }
 
     pub fn read_byte(&mut self) -> anyhow::Result<AsepriteByte> {
-        Ok(AsepriteByte(u8::from_le_bytes(
+        Ok(u8::from_le_bytes(
             self.read_array().context("failed to read Aseprite BYTE")?,
-        )))
+        ))
     }
 
     pub fn read_word(&mut self) -> anyhow::Result<AsepriteWord> {
-        Ok(AsepriteWord(u16::from_le_bytes(
+        Ok(u16::from_le_bytes(
             self.read_array().context("failed to read Aseprite WORD")?,
-        )))
+        ))
     }
 
     pub fn read_short(&mut self) -> anyhow::Result<AsepriteShort> {
-        Ok(AsepriteShort(i16::from_le_bytes(
+        Ok(i16::from_le_bytes(
             self.read_array().context("failed to read Aseprite SHORT")?,
-        )))
+        ))
     }
 
     pub fn read_dword(&mut self) -> anyhow::Result<AsepriteDword> {
-        Ok(AsepriteDword(u32::from_le_bytes(
+        Ok(u32::from_le_bytes(
             self.read_array().context("failed to read Aseprite DWORD")?,
-        )))
+        ))
     }
 
     pub fn read_long(&mut self) -> anyhow::Result<AsepriteLong> {
-        Ok(AsepriteLong(i32::from_le_bytes(
+        Ok(i32::from_le_bytes(
             self.read_array().context("failed to read Aseprite LONG")?,
-        )))
+        ))
     }
 
     pub fn read_fixed(&mut self) -> anyhow::Result<AsepriteFixed> {
@@ -399,29 +396,29 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
     }
 
     pub fn read_float(&mut self) -> anyhow::Result<AsepriteFloat> {
-        Ok(AsepriteFloat(f32::from_le_bytes(
+        Ok(f32::from_le_bytes(
             self.read_array().context("failed to read Aseprite FLOAT")?,
-        )))
+        ))
     }
 
     pub fn read_double(&mut self) -> anyhow::Result<AsepriteDouble> {
-        Ok(AsepriteDouble(f64::from_le_bytes(
+        Ok(f64::from_le_bytes(
             self.read_array()
                 .context("failed to read Aseprite DOUBLE")?,
-        )))
+        ))
     }
 
     pub fn read_qword(&mut self) -> anyhow::Result<AsepriteQword> {
-        Ok(AsepriteQword(u64::from_le_bytes(
+        Ok(u64::from_le_bytes(
             self.read_array().context("failed to read Aseprite QWORD")?,
-        )))
+        ))
     }
 
     pub fn read_long64(&mut self) -> anyhow::Result<AsepriteLong64> {
-        Ok(AsepriteLong64(i64::from_le_bytes(
+        Ok(i64::from_le_bytes(
             self.read_array()
                 .context("failed to read Aseprite LONG64")?,
-        )))
+        ))
     }
 
     pub fn read_string(&mut self) -> anyhow::Result<AsepriteString> {
@@ -430,7 +427,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             .context("failed to read Aseprite STRING's length")?;
 
         let characters = self
-            .read_vec(length.0 as usize)
+            .read_vec(length as usize)
             .context("failed to read Aseprite STRING's character bytes")?;
 
         let actual_string = String::from_utf8(characters.clone())
@@ -502,9 +499,10 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             color_depth: self
                 .read_word()
                 .context("failed to read Aseprite header's color depth")?,
-            flags: self
-                .read_dword()
-                .context("failed to read Aseprite header's flags")?,
+            flags: FlagsDword(
+                self.read_dword()
+                    .context("failed to read Aseprite header's flags")?,
+            ),
             speed_ms_deprecated: self
                 .read_word()
                 .context("failed to read Aseprite header's speed")?,
@@ -595,10 +593,10 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             .read_byte()
             .context("failed to read Aseprite old palette chunk packet's color count")?;
 
-        let actual_color_count = if color_count.0 == 0 {
+        let actual_color_count = if color_count == 0 {
             256
         } else {
-            color_count.0 as usize
+            color_count as usize
         };
 
         let mut colors = Vec::with_capacity(actual_color_count);
@@ -638,7 +636,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             .context("failed to read Aseprite color chunk ICC profile's size")?;
 
         let data = self
-            .read_vec(size.0 as usize)
+            .read_vec(size as usize)
             .context("failed to read Aseprite color chunk ICC profile's data")?;
 
         Ok(AsepriteFrameChunkColorProfileICCProfile { size, data })
@@ -649,7 +647,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             .read_word()
             .context("failed to read Aseprite old palette chunk's packet count")?;
 
-        let actual_packet_count = packet_count.0 as usize;
+        let actual_packet_count = packet_count as usize;
 
         let mut packets = Vec::with_capacity(actual_packet_count);
 
@@ -723,7 +721,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
         };
 
         Ok(AsepriteFrameChunkData::Layer {
-            flags,
+            flags: FlagsWord(flags),
             layer_type,
             child_level,
             default_width_ignored,
@@ -765,7 +763,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
 
         Ok(AsepriteFrameChunkData::ColorProfile {
             profile_type,
-            flags,
+            flags: FlagsWord(flags),
             gamma,
             zero_reserved,
             icc_profile,
@@ -865,7 +863,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
                     .read_vec(full_chunk_size - CHUNK_WITHOUT_COMP_TILEMAP)
                     .context("failed to read Aseprite cel chunk's compressed tilemap tile data")?,
             },
-            AsepriteWord(unknown) => {
+            unknown => {
                 anyhow::bail!("unknown cel type {unknown} in Aseprite cel chunk")
             }
         };
@@ -898,9 +896,9 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
                 .read_chunk_layer()
                 .context("failed to read Aseprite layer chunk")?,
             ASEPRITE_CHUNK_CEL => self
-                .read_chunk_cel(header.size.0 as usize)
+                .read_chunk_cel(header.size as usize)
                 .context("failed to read Aseprite cel chunk")?,
-            AsepriteWord(unknown) => {
+            unknown => {
                 anyhow::bail!("unknown Aseprite chunk type {unknown:#06x}")
             }
         };
@@ -913,10 +911,10 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             .read_frame_header()
             .context("failed to read Aseprite frame header")?;
 
-        let actual_chunk_count = if header.chunk_count_new.0 != 0 {
-            header.chunk_count_new.0 as usize
+        let actual_chunk_count = if header.chunk_count_new != 0 {
+            header.chunk_count_new as usize
         } else {
-            header.chunk_count_old.0 as usize
+            header.chunk_count_old as usize
         };
 
         let mut chunks = Vec::with_capacity(actual_chunk_count);
@@ -945,14 +943,14 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             ASEPRITE_HEADER_COLOR_DEPTH_RGBA => PixelFormat::Rgba,
             ASEPRITE_HEADER_COLOR_DEPTH_GRAYSCALE => PixelFormat::Grayscale,
             ASEPRITE_HEADER_COLOR_DEPTH_INDEXED => PixelFormat::Indexed,
-            AsepriteWord(unknown) => {
+            unknown => {
                 anyhow::bail!("unknown color depth {unknown} in Aseprite file header")
             }
         };
 
         self.layer_has_uuid = header.flags.contains(ASEPRITE_HEADER_FLAG_LAYER_HAS_UUID);
 
-        let frame_count = header.frame_count.0 as usize;
+        let frame_count = header.frame_count as usize;
 
         let mut frames = Vec::with_capacity(frame_count);
 
@@ -1088,25 +1086,25 @@ mod tests {
         assert_eq!(
             header,
             AsepriteHeader {
-                file_size: AsepriteDword(780),
-                magic: AsepriteWord(0xA5E0),
-                frame_count: AsepriteWord(1),
-                width: AsepriteWord(64),
-                height: AsepriteWord(42),
-                color_depth: AsepriteWord(32),
-                flags: AsepriteDword(1),
-                speed_ms_deprecated: AsepriteWord(100),
-                zero_dword1: AsepriteDword(0),
-                zero_dword2: AsepriteDword(0),
-                palette_entry: AsepriteByte(0),
+                file_size: (780),
+                magic: (0xA5E0),
+                frame_count: (1),
+                width: (64),
+                height: (42),
+                color_depth: (32),
+                flags: FlagsDword(1),
+                speed_ms_deprecated: (100),
+                zero_dword1: (0),
+                zero_dword2: (0),
+                palette_entry: (0),
                 ignored_bytes: [0; 3],
-                color_count: AsepriteWord(128),
-                pixel_width: AsepriteByte(1),
-                pixel_height: AsepriteByte(1),
-                grid_x: AsepriteShort(0),
-                grid_y: AsepriteShort(0),
-                grid_width: AsepriteWord(16),
-                grid_height: AsepriteWord(16),
+                color_count: (128),
+                pixel_width: (1),
+                pixel_height: (1),
+                grid_x: (0),
+                grid_y: (0),
+                grid_width: (16),
+                grid_height: (16),
                 zero_reserved: [0; 84],
             }
         );
@@ -1124,12 +1122,12 @@ mod tests {
         assert_eq!(
             frame_header,
             AsepriteFrameHeader {
-                size_bytes: AsepriteDword(652),
-                magic: AsepriteWord(0xF1FA),
-                chunk_count_old: AsepriteWord(4),
-                duration_milliseconds: AsepriteWord(100),
+                size_bytes: (652),
+                magic: (0xF1FA),
+                chunk_count_old: (4),
+                duration_milliseconds: (100),
                 zero_reserved: [0; 2],
-                chunk_count_new: AsepriteDword(4),
+                chunk_count_new: (4),
             }
         )
     }
@@ -1146,7 +1144,7 @@ mod tests {
         assert_eq!(
             chunk_header,
             AsepriteFrameChunkHeader {
-                size: AsepriteDword(22),
+                size: (22),
                 chunk_type: ASEPRITE_CHUNK_COLOR_PROFILE,
             }
         );
@@ -1165,10 +1163,10 @@ mod tests {
             chunk_data,
             AsepriteFrameChunkData::ColorProfile {
                 profile_type: ASEPRITE_COLOR_PROFILE_TYPE_SRGB,
-                flags: AsepriteWord(0),
+                flags: FlagsWord(0),
                 gamma: AsepriteFixed {
-                    integer: AsepriteWord(0),
-                    fractional: AsepriteWord(0)
+                    integer: (0),
+                    fractional: (0)
                 },
                 zero_reserved: [0; 8],
                 icc_profile: None,
@@ -1189,15 +1187,15 @@ mod tests {
             chunk,
             AsepriteFrameChunk {
                 header: AsepriteFrameChunkHeader {
-                    size: AsepriteDword(22),
+                    size: (22),
                     chunk_type: ASEPRITE_CHUNK_COLOR_PROFILE,
                 },
                 data: AsepriteFrameChunkData::ColorProfile {
                     profile_type: ASEPRITE_COLOR_PROFILE_TYPE_SRGB,
-                    flags: AsepriteWord(0),
+                    flags: FlagsWord(0),
                     gamma: AsepriteFixed {
-                        integer: AsepriteWord(0),
-                        fractional: AsepriteWord(0)
+                        integer: (0),
+                        fractional: (0)
                     },
                     zero_reserved: [0; 8],
                     icc_profile: None,
@@ -1219,655 +1217,655 @@ mod tests {
             chunk,
             AsepriteFrameChunk {
                 header: AsepriteFrameChunkHeader {
-                    size: AsepriteDword(394),
+                    size: (394),
                     chunk_type: ASEPRITE_CHUNK_OLD_PALETTE,
                 },
                 data: AsepriteFrameChunkData::OldPalette {
-                    packet_count: AsepriteWord(1),
+                    packet_count: (1),
                     packets: vec![AsepriteFrameChunkOldPalettePacket {
-                        skip_entries: AsepriteByte(0),
+                        skip_entries: (0),
                         actual_color_count: 128,
-                        color_count: AsepriteByte(128),
+                        color_count: (128),
                         colors: vec![
                             AsepritePaletteColor {
-                                red: AsepriteByte(5),
-                                green: AsepriteByte(4),
-                                blue: AsepriteByte(3)
+                                red: (5),
+                                green: (4),
+                                blue: (3)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(14),
-                                green: AsepriteByte(12),
-                                blue: AsepriteByte(12)
+                                red: (14),
+                                green: (12),
+                                blue: (12)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(45),
-                                green: AsepriteByte(27),
-                                blue: AsepriteByte(30)
+                                red: (45),
+                                green: (27),
+                                blue: (30)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(97),
-                                green: AsepriteByte(39),
-                                blue: AsepriteByte(33)
+                                red: (97),
+                                green: (39),
+                                blue: (33)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(185),
-                                green: AsepriteByte(69),
-                                blue: AsepriteByte(29)
+                                red: (185),
+                                green: (69),
+                                blue: (29)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(241),
-                                green: AsepriteByte(100),
-                                blue: AsepriteByte(31)
+                                red: (241),
+                                green: (100),
+                                blue: (31)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(252),
-                                green: AsepriteByte(165),
-                                blue: AsepriteByte(112)
+                                red: (252),
+                                green: (165),
+                                blue: (112)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(255),
-                                green: AsepriteByte(224),
-                                blue: AsepriteByte(183)
+                                red: (255),
+                                green: (224),
+                                blue: (183)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(255),
-                                green: AsepriteByte(255),
-                                blue: AsepriteByte(255)
+                                red: (255),
+                                green: (255),
+                                blue: (255)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(255),
-                                green: AsepriteByte(240),
-                                blue: AsepriteByte(137)
+                                red: (255),
+                                green: (240),
+                                blue: (137)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(248),
-                                green: AsepriteByte(197),
-                                blue: AsepriteByte(58)
+                                red: (248),
+                                green: (197),
+                                blue: (58)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(232),
-                                green: AsepriteByte(138),
-                                blue: AsepriteByte(54)
+                                red: (232),
+                                green: (138),
+                                blue: (54)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(176),
-                                green: AsepriteByte(91),
-                                blue: AsepriteByte(44)
+                                red: (176),
+                                green: (91),
+                                blue: (44)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(103),
-                                green: AsepriteByte(57),
-                                blue: AsepriteByte(49)
+                                red: (103),
+                                green: (57),
+                                blue: (49)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(39),
-                                green: AsepriteByte(31),
-                                blue: AsepriteByte(27)
+                                red: (39),
+                                green: (31),
+                                blue: (27)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(76),
-                                green: AsepriteByte(61),
-                                blue: AsepriteByte(46)
+                                red: (76),
+                                green: (61),
+                                blue: (46)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(133),
-                                green: AsepriteByte(95),
-                                blue: AsepriteByte(57)
+                                red: (133),
+                                green: (95),
+                                blue: (57)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(211),
-                                green: AsepriteByte(151),
-                                blue: AsepriteByte(65)
+                                red: (211),
+                                green: (151),
+                                blue: (65)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(248),
-                                green: AsepriteByte(246),
-                                blue: AsepriteByte(68)
+                                red: (248),
+                                green: (246),
+                                blue: (68)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(213),
-                                green: AsepriteByte(220),
-                                blue: AsepriteByte(29)
+                                red: (213),
+                                green: (220),
+                                blue: (29)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(173),
-                                green: AsepriteByte(184),
-                                blue: AsepriteByte(52)
+                                red: (173),
+                                green: (184),
+                                blue: (52)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(127),
-                                green: AsepriteByte(142),
-                                blue: AsepriteByte(68)
+                                red: (127),
+                                green: (142),
+                                blue: (68)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(88),
-                                green: AsepriteByte(99),
-                                blue: AsepriteByte(53)
+                                red: (88),
+                                green: (99),
+                                blue: (53)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(51),
-                                green: AsepriteByte(60),
-                                blue: AsepriteByte(36)
+                                red: (51),
+                                green: (60),
+                                blue: (36)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(24),
-                                green: AsepriteByte(28),
-                                blue: AsepriteByte(25)
+                                red: (24),
+                                green: (28),
+                                blue: (25)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(41),
-                                green: AsepriteByte(63),
-                                blue: AsepriteByte(33)
+                                red: (41),
+                                green: (63),
+                                blue: (33)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(71),
-                                green: AsepriteByte(114),
-                                blue: AsepriteByte(56)
+                                red: (71),
+                                green: (114),
+                                blue: (56)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(97),
-                                green: AsepriteByte(165),
-                                blue: AsepriteByte(63)
+                                red: (97),
+                                green: (165),
+                                blue: (63)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(143),
-                                green: AsepriteByte(208),
-                                blue: AsepriteByte(50)
+                                red: (143),
+                                green: (208),
+                                blue: (50)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(196),
-                                green: AsepriteByte(241),
-                                blue: AsepriteByte(41)
+                                red: (196),
+                                green: (241),
+                                blue: (41)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(208),
-                                green: AsepriteByte(255),
-                                blue: AsepriteByte(234)
+                                red: (208),
+                                green: (255),
+                                blue: (234)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(151),
-                                green: AsepriteByte(237),
-                                blue: AsepriteByte(202)
+                                red: (151),
+                                green: (237),
+                                blue: (202)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(89),
-                                green: AsepriteByte(207),
-                                blue: AsepriteByte(147)
+                                red: (89),
+                                green: (207),
+                                blue: (147)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(66),
-                                green: AsepriteByte(164),
-                                blue: AsepriteByte(89)
+                                red: (66),
+                                green: (164),
+                                blue: (89)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(61),
-                                green: AsepriteByte(111),
-                                blue: AsepriteByte(67)
+                                red: (61),
+                                green: (111),
+                                blue: (67)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(39),
-                                green: AsepriteByte(65),
-                                blue: AsepriteByte(45)
+                                red: (39),
+                                green: (65),
+                                blue: (45)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(20),
-                                green: AsepriteByte(18),
-                                blue: AsepriteByte(29)
+                                red: (20),
+                                green: (18),
+                                blue: (29)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(27),
-                                green: AsepriteByte(36),
-                                blue: AsepriteByte(71)
+                                red: (27),
+                                green: (36),
+                                blue: (71)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(43),
-                                green: AsepriteByte(78),
-                                blue: AsepriteByte(149)
+                                red: (43),
+                                green: (78),
+                                blue: (149)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(39),
-                                green: AsepriteByte(137),
-                                blue: AsepriteByte(205)
+                                red: (39),
+                                green: (137),
+                                blue: (205)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(66),
-                                green: AsepriteByte(191),
-                                blue: AsepriteByte(232)
+                                red: (66),
+                                green: (191),
+                                blue: (232)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(115),
-                                green: AsepriteByte(239),
-                                blue: AsepriteByte(232)
+                                red: (115),
+                                green: (239),
+                                blue: (232)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(241),
-                                green: AsepriteByte(242),
-                                blue: AsepriteByte(255)
+                                red: (241),
+                                green: (242),
+                                blue: (255)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(201),
-                                green: AsepriteByte(212),
-                                blue: AsepriteByte(253)
+                                red: (201),
+                                green: (212),
+                                blue: (253)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(138),
-                                green: AsepriteByte(161),
-                                blue: AsepriteByte(246)
+                                red: (138),
+                                green: (161),
+                                blue: (246)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(69),
-                                green: AsepriteByte(114),
-                                blue: AsepriteByte(227)
+                                red: (69),
+                                green: (114),
+                                blue: (227)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(73),
-                                green: AsepriteByte(65),
-                                blue: AsepriteByte(130)
+                                red: (73),
+                                green: (65),
+                                blue: (130)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(120),
-                                green: AsepriteByte(100),
-                                blue: AsepriteByte(198)
+                                red: (120),
+                                green: (100),
+                                blue: (198)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(156),
-                                green: AsepriteByte(139),
-                                blue: AsepriteByte(219)
+                                red: (156),
+                                green: (139),
+                                blue: (219)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(206),
-                                green: AsepriteByte(170),
-                                blue: AsepriteByte(237)
+                                red: (206),
+                                green: (170),
+                                blue: (237)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(250),
-                                green: AsepriteByte(214),
-                                blue: AsepriteByte(255)
+                                red: (250),
+                                green: (214),
+                                blue: (255)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(238),
-                                green: AsepriteByte(181),
-                                blue: AsepriteByte(156)
+                                red: (238),
+                                green: (181),
+                                blue: (156)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(212),
-                                green: AsepriteByte(128),
-                                blue: AsepriteByte(187)
+                                red: (212),
+                                green: (128),
+                                blue: (187)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(144),
-                                green: AsepriteByte(82),
-                                blue: AsepriteByte(188)
+                                red: (144),
+                                green: (82),
+                                blue: (188)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(23),
-                                green: AsepriteByte(21),
-                                blue: AsepriteByte(22)
+                                red: (23),
+                                green: (21),
+                                blue: (22)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(55),
-                                green: AsepriteByte(51),
-                                blue: AsepriteByte(52)
+                                red: (55),
+                                green: (51),
+                                blue: (52)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(105),
-                                green: AsepriteByte(91),
-                                blue: AsepriteByte(89)
+                                red: (105),
+                                green: (91),
+                                blue: (89)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(178),
-                                green: AsepriteByte(139),
-                                blue: AsepriteByte(120)
+                                red: (178),
+                                green: (139),
+                                blue: (120)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(226),
-                                green: AsepriteByte(178),
-                                blue: AsepriteByte(126)
+                                red: (226),
+                                green: (178),
+                                blue: (126)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(246),
-                                green: AsepriteByte(216),
-                                blue: AsepriteByte(150)
+                                red: (246),
+                                green: (216),
+                                blue: (150)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(252),
-                                green: AsepriteByte(247),
-                                blue: AsepriteByte(190)
+                                red: (252),
+                                green: (247),
+                                blue: (190)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(236),
-                                green: AsepriteByte(235),
-                                blue: AsepriteByte(231)
+                                red: (236),
+                                green: (235),
+                                blue: (231)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(203),
-                                green: AsepriteByte(198),
-                                blue: AsepriteByte(193)
+                                red: (203),
+                                green: (198),
+                                blue: (193)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(166),
-                                green: AsepriteByte(158),
-                                blue: AsepriteByte(154)
+                                red: (166),
+                                green: (158),
+                                blue: (154)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(128),
-                                green: AsepriteByte(123),
-                                blue: AsepriteByte(122)
+                                red: (128),
+                                green: (123),
+                                blue: (122)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(89),
-                                green: AsepriteByte(87),
-                                blue: AsepriteByte(87)
+                                red: (89),
+                                green: (87),
+                                blue: (87)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(50),
-                                green: AsepriteByte(50),
-                                blue: AsepriteByte(50)
+                                red: (50),
+                                green: (50),
+                                blue: (50)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(79),
-                                green: AsepriteByte(52),
-                                blue: AsepriteByte(47)
+                                red: (79),
+                                green: (52),
+                                blue: (47)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(140),
-                                green: AsepriteByte(91),
-                                blue: AsepriteByte(62)
+                                red: (140),
+                                green: (91),
+                                blue: (62)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(198),
-                                green: AsepriteByte(133),
-                                blue: AsepriteByte(86)
+                                red: (198),
+                                green: (133),
+                                blue: (86)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(214),
-                                green: AsepriteByte(168),
-                                blue: AsepriteByte(81)
+                                red: (214),
+                                green: (168),
+                                blue: (81)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(180),
-                                green: AsepriteByte(117),
-                                blue: AsepriteByte(56)
+                                red: (180),
+                                green: (117),
+                                blue: (56)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(114),
-                                green: AsepriteByte(75),
-                                blue: AsepriteByte(44)
+                                red: (114),
+                                green: (75),
+                                blue: (44)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(69),
-                                green: AsepriteByte(42),
-                                blue: AsepriteByte(27)
+                                red: (69),
+                                green: (42),
+                                blue: (27)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(97),
-                                green: AsepriteByte(104),
-                                blue: AsepriteByte(58)
+                                red: (97),
+                                green: (104),
+                                blue: (58)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(147),
-                                green: AsepriteByte(148),
-                                blue: AsepriteByte(70)
+                                red: (147),
+                                green: (148),
+                                blue: (70)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(198),
-                                green: AsepriteByte(184),
-                                blue: AsepriteByte(88)
+                                red: (198),
+                                green: (184),
+                                blue: (88)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(239),
-                                green: AsepriteByte(221),
-                                blue: AsepriteByte(145)
+                                red: (239),
+                                green: (221),
+                                blue: (145)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(181),
-                                green: AsepriteByte(231),
-                                blue: AsepriteByte(203)
+                                red: (181),
+                                green: (231),
+                                blue: (203)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(134),
-                                green: AsepriteByte(198),
-                                blue: AsepriteByte(154)
+                                red: (134),
+                                green: (198),
+                                blue: (154)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(93),
-                                green: AsepriteByte(155),
-                                blue: AsepriteByte(121)
+                                red: (93),
+                                green: (155),
+                                blue: (121)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(72),
-                                green: AsepriteByte(104),
-                                blue: AsepriteByte(89)
+                                red: (72),
+                                green: (104),
+                                blue: (89)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(44),
-                                green: AsepriteByte(59),
-                                blue: AsepriteByte(57)
+                                red: (44),
+                                green: (59),
+                                blue: (57)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(23),
-                                green: AsepriteByte(24),
-                                blue: AsepriteByte(25)
+                                red: (23),
+                                green: (24),
+                                blue: (25)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(44),
-                                green: AsepriteByte(52),
-                                blue: AsepriteByte(56)
+                                red: (44),
+                                green: (52),
+                                blue: (56)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(70),
-                                green: AsepriteByte(84),
-                                blue: AsepriteByte(86)
+                                red: (70),
+                                green: (84),
+                                blue: (86)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(100),
-                                green: AsepriteByte(135),
-                                blue: AsepriteByte(140)
+                                red: (100),
+                                green: (135),
+                                blue: (140)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(138),
-                                green: AsepriteByte(196),
-                                blue: AsepriteByte(195)
+                                red: (138),
+                                green: (196),
+                                blue: (195)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(175),
-                                green: AsepriteByte(233),
-                                blue: AsepriteByte(223)
+                                red: (175),
+                                green: (233),
+                                blue: (223)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(220),
-                                green: AsepriteByte(234),
-                                blue: AsepriteByte(238)
+                                red: (220),
+                                green: (234),
+                                blue: (238)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(184),
-                                green: AsepriteByte(204),
-                                blue: AsepriteByte(216)
+                                red: (184),
+                                green: (204),
+                                blue: (216)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(136),
-                                green: AsepriteByte(163),
-                                blue: AsepriteByte(188)
+                                red: (136),
+                                green: (163),
+                                blue: (188)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(94),
-                                green: AsepriteByte(113),
-                                blue: AsepriteByte(142)
+                                red: (94),
+                                green: (113),
+                                blue: (142)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(72),
-                                green: AsepriteByte(82),
-                                blue: AsepriteByte(98)
+                                red: (72),
+                                green: (82),
+                                blue: (98)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(40),
-                                green: AsepriteByte(44),
-                                blue: AsepriteByte(60)
+                                red: (40),
+                                green: (44),
+                                blue: (60)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(70),
-                                green: AsepriteByte(71),
-                                blue: AsepriteByte(98)
+                                red: (70),
+                                green: (71),
+                                blue: (98)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(105),
-                                green: AsepriteByte(102),
-                                blue: AsepriteByte(130)
+                                red: (105),
+                                green: (102),
+                                blue: (130)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(154),
-                                green: AsepriteByte(151),
-                                blue: AsepriteByte(185)
+                                red: (154),
+                                green: (151),
+                                blue: (185)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(197),
-                                green: AsepriteByte(199),
-                                blue: AsepriteByte(221)
+                                red: (197),
+                                green: (199),
+                                blue: (221)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(230),
-                                green: AsepriteByte(231),
-                                blue: AsepriteByte(240)
+                                red: (230),
+                                green: (231),
+                                blue: (240)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(238),
-                                green: AsepriteByte(230),
-                                blue: AsepriteByte(234)
+                                red: (238),
+                                green: (230),
+                                blue: (234)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(227),
-                                green: AsepriteByte(205),
-                                blue: AsepriteByte(223)
+                                red: (227),
+                                green: (205),
+                                blue: (223)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(191),
-                                green: AsepriteByte(165),
-                                blue: AsepriteByte(201)
+                                red: (191),
+                                green: (165),
+                                blue: (201)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(135),
-                                green: AsepriteByte(115),
-                                blue: AsepriteByte(143)
+                                red: (135),
+                                green: (115),
+                                blue: (143)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(86),
-                                green: AsepriteByte(79),
-                                blue: AsepriteByte(91)
+                                red: (86),
+                                green: (79),
+                                blue: (91)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(50),
-                                green: AsepriteByte(47),
-                                blue: AsepriteByte(53)
+                                red: (50),
+                                green: (47),
+                                blue: (53)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(54),
-                                green: AsepriteByte(40),
-                                blue: AsepriteByte(43)
+                                red: (54),
+                                green: (40),
+                                blue: (43)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(101),
-                                green: AsepriteByte(73),
-                                blue: AsepriteByte(86)
+                                red: (101),
+                                green: (73),
+                                blue: (86)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(150),
-                                green: AsepriteByte(104),
-                                blue: AsepriteByte(136)
+                                red: (150),
+                                green: (104),
+                                blue: (136)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(192),
-                                green: AsepriteByte(144),
-                                blue: AsepriteByte(169)
+                                red: (192),
+                                green: (144),
+                                blue: (169)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(212),
-                                green: AsepriteByte(184),
-                                blue: AsepriteByte(184)
+                                red: (212),
+                                green: (184),
+                                blue: (184)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(234),
-                                green: AsepriteByte(224),
-                                blue: AsepriteByte(221)
+                                red: (234),
+                                green: (224),
+                                blue: (221)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(241),
-                                green: AsepriteByte(235),
-                                blue: AsepriteByte(219)
+                                red: (241),
+                                green: (235),
+                                blue: (219)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(221),
-                                green: AsepriteByte(206),
-                                blue: AsepriteByte(191)
+                                red: (221),
+                                green: (206),
+                                blue: (191)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(189),
-                                green: AsepriteByte(164),
-                                blue: AsepriteByte(153)
+                                red: (189),
+                                green: (164),
+                                blue: (153)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(136),
-                                green: AsepriteByte(110),
-                                blue: AsepriteByte(106)
+                                red: (136),
+                                green: (110),
+                                blue: (106)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(89),
-                                green: AsepriteByte(77),
-                                blue: AsepriteByte(77)
+                                red: (89),
+                                green: (77),
+                                blue: (77)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(51),
-                                green: AsepriteByte(39),
-                                blue: AsepriteByte(42)
+                                red: (51),
+                                green: (39),
+                                blue: (42)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(178),
-                                green: AsepriteByte(148),
-                                blue: AsepriteByte(118)
+                                red: (178),
+                                green: (148),
+                                blue: (118)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(225),
-                                green: AsepriteByte(191),
-                                blue: AsepriteByte(137)
+                                red: (225),
+                                green: (191),
+                                blue: (137)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(248),
-                                green: AsepriteByte(227),
-                                blue: AsepriteByte(152)
+                                red: (248),
+                                green: (227),
+                                blue: (152)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(255),
-                                green: AsepriteByte(233),
-                                blue: AsepriteByte(227)
+                                red: (255),
+                                green: (233),
+                                blue: (227)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(253),
-                                green: AsepriteByte(201),
-                                blue: AsepriteByte(201)
+                                red: (253),
+                                green: (201),
+                                blue: (201)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(246),
-                                green: AsepriteByte(162),
-                                blue: AsepriteByte(168)
+                                red: (246),
+                                green: (162),
+                                blue: (168)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(226),
-                                green: AsepriteByte(114),
-                                blue: AsepriteByte(133)
+                                red: (226),
+                                green: (114),
+                                blue: (133)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(178),
-                                green: AsepriteByte(82),
-                                blue: AsepriteByte(102)
+                                red: (178),
+                                green: (82),
+                                blue: (102)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(100),
-                                green: AsepriteByte(54),
-                                blue: AsepriteByte(75)
+                                red: (100),
+                                green: (54),
+                                blue: (75)
                             },
                             AsepritePaletteColor {
-                                red: AsepriteByte(42),
-                                green: AsepriteByte(30),
-                                blue: AsepriteByte(35)
+                                red: (42),
+                                green: (30),
+                                blue: (35)
                             }
                         ]
                     }]
@@ -1889,20 +1887,20 @@ mod tests {
             chunk,
             AsepriteFrameChunk {
                 header: AsepriteFrameChunkHeader {
-                    size: AsepriteDword(31),
+                    size: (31),
                     chunk_type: ASEPRITE_CHUNK_LAYER,
                 },
                 data: AsepriteFrameChunkData::Layer {
-                    flags: AsepriteWord(3),
-                    layer_type: AsepriteWord(0),
-                    child_level: AsepriteWord(0),
-                    default_width_ignored: AsepriteWord(0),
-                    default_height_ignored: AsepriteWord(0),
-                    blend_mode: AsepriteWord(0),
-                    opacity: AsepriteByte(255),
+                    flags: FlagsWord(3),
+                    layer_type: (0),
+                    child_level: (0),
+                    default_width_ignored: (0),
+                    default_height_ignored: (0),
+                    blend_mode: (0),
+                    opacity: (255),
                     zero_reserved: [0; 3],
                     name: AsepriteString {
-                        length: AsepriteWord(7),
+                        length: (7),
                         characters: b"Layer 1".into(),
                         actual_string: "Layer 1".into(),
                     },
@@ -1926,20 +1924,20 @@ mod tests {
             chunk,
             AsepriteFrameChunk {
                 header: AsepriteFrameChunkHeader {
-                    size: AsepriteDword(189),
+                    size: (189),
                     chunk_type: ASEPRITE_CHUNK_CEL,
                 },
                 data: AsepriteFrameChunkData::Cel {
-                    layer_index: AsepriteWord(0),
-                    x: AsepriteShort(0),
-                    y: AsepriteShort(0),
-                    opacity_level: AsepriteByte(255),
+                    layer_index: (0),
+                    x: (0),
+                    y: (0),
+                    opacity_level: (255),
                     cel_type: ASEPRITE_CEL_TYPE_COMPRESSED_IMAGE,
-                    z_index: AsepriteShort(0),
+                    z_index: (0),
                     zero_reserved: [0; 5],
                     data: AsepriteCelData::CompressedImage {
-                        width: AsepriteWord(64),
-                        height: AsepriteWord(42),
+                        width: (64),
+                        height: (42),
                         pixel_data: vec![
                             0x78, 0x9C, 0xED, 0xDA, 0xC1, 0x09, 0x80, 0x30, 0x0C, 0x85, 0x61, 0x41,
                             0x1D, 0x52, 0x9C, 0xC0, 0x0D, 0x3C, 0xB9, 0x80, 0xDB, 0x74, 0x24, 0x17,
