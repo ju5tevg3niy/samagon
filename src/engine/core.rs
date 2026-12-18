@@ -12,7 +12,7 @@ use crate::math::Vec2f;
 
 use super::events::SmgnEvent;
 use super::events::SmgnEventProvider;
-use super::sdl3::SDL3RendererWrapper;
+// use super::sdl3::SDL3RendererWrapper;
 use super::sdl3::SDL3Wrapper;
 
 #[derive(Debug)]
@@ -225,33 +225,35 @@ pub trait SmgnRenderer {
     fn render_texture(&mut self, texture: &Self::TextureHandle) -> anyhow::Result<()>;
 }
 
-pub fn run_engine_sdl3(config: SmgnEngineConfig) -> anyhow::Result<()> {
+pub fn run_engine_sdl3(_config: SmgnEngineConfig) -> anyhow::Result<()> {
     let sdl3 = SDL3Wrapper::init().context("failed to init SDL3Wrapper")?;
 
     let window = sdl3.create_window().context("failed to create window")?;
 
     log::debug!("The window is: {window:#?}");
 
-    let mut renderer = window
+    let renderer = window
         .create_renderer()
         .context("failed to create renderer")?;
 
     log::debug!("The renderer is: {renderer:#?}");
 
-    let mut events = sdl3.get_event_provider();
+    let events = sdl3.get_event_provider();
 
     log::debug!("The event provider is: {events:#?}");
 
-    let mut rwrapper = SDL3RendererWrapper::new(&mut renderer);
-    let mut engine = SmgnEngine::new(
-        config,
-        SmgnEngineDependencies {
-            event_provider: &mut events,
-            renderer: &mut rwrapper,
-        },
-    );
+    // let mut rwrapper = SDL3RendererWrapper::new(&mut renderer);
+    // let mut engine = SmgnEngine::new(
+    //     config,
+    //     SmgnEngineDependencies {
+    //         event_provider: &mut events,
+    //         renderer: &mut rwrapper,
+    //     },
+    // );
 
-    engine.run()
+    // engine.run()
+
+    todo!()
 }
 
 #[cfg(test)]

@@ -1,10 +1,7 @@
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
 use std::ffi::CString;
 use std::marker::PhantomData;
 use std::mem::MaybeUninit;
 use std::ptr::NonNull;
-use std::rc::Rc;
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
@@ -17,7 +14,6 @@ use crate::math::Size2i;
 use crate::sys;
 use crate::utils;
 
-use super::core::SmgnRenderer;
 use super::events::SmgnEvent;
 use super::events::SmgnEventProvider;
 
@@ -191,7 +187,7 @@ pub struct Renderer<'sdl, 'window> {
     _window: PhantomData<&'window Window<'sdl>>,
 }
 
-impl<'sdl, 'window> Renderer<'sdl, 'window> {
+impl<'sdl, 'window, 'renderer> Renderer<'sdl, 'window> {
     pub fn render_texture(&self, texture: &Texture) -> anyhow::Result<()> {
         let res = unsafe {
             sys::smgn_sdl_renderer_render_texture(
@@ -200,12 +196,15 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
             )
         };
 
-        anyhow::ensure!(res, "failed to render SDL3 texture: {texture:#?}");
+        anyhow::ensure!(res, "failed to render SDL3 texture");
 
         Ok(())
     }
 
-    pub fn load_texture_from_file(&self, path: &str) -> anyhow::Result<NonNull<sys::SDL_Texture>> {
+    pub fn load_texture_from_file(
+        &'renderer self,
+        path: &str,
+    ) -> anyhow::Result<Texture<'sdl, 'window, 'renderer>> {
         let c_path =
             CString::new(path).context("failed to convert texture file path to C-String")?;
 
@@ -215,7 +214,10 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
             anyhow::bail!("failed to load SDL3 texture from file {path:?}");
         };
 
-        Ok(texture_ptr)
+        Ok(Texture {
+            texture_ptr,
+            _renderer: PhantomData,
+        })
     }
 
     pub fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
@@ -313,60 +315,62 @@ impl Drop for Renderer<'_, '_> {
     }
 }
 
-#[derive(Debug)]
-pub struct SDL3RendererWrapper<'sdl, 'window, 'renderer> {
-    inner: &'renderer mut Renderer<'sdl, 'window>,
-    textures: HashMap<String, Rc<Texture<'sdl, 'window, 'renderer>>>,
-}
+// SHIT code
+//
+//
+//
+//
+// #[derive(Debug)]
+// pub struct SDL3RendererWrapper<'sdl, 'window, 'renderer> {
+//     inner: &'renderer mut Renderer<'sdl, 'window>,
+//     textures: HashMap<String, Rc<Texture<'sdl, 'window, 'renderer>>>,
+// }
 
-impl<'sdl, 'window, 'renderer> SDL3RendererWrapper<'sdl, 'window, 'renderer> {
-    pub fn new(inner: &'renderer mut Renderer<'sdl, 'window>) -> Self {
-        Self {
-            inner,
-            textures: Default::default(),
-        }
-    }
-}
+// impl<'sdl, 'window, 'renderer> SDL3RendererWrapper<'sdl, 'window, 'renderer> {
+//     pub fn new(inner: &'renderer mut Renderer<'sdl, 'window>) -> Self {
+//         Self {
+//             inner,
+//             textures: Default::default(),
+//         }
+//     }
+// }
 
-impl<'sdl, 'window, 'renderer> SmgnRenderer for SDL3RendererWrapper<'sdl, 'window, 'renderer> {
-    type TextureHandle = Texture<'sdl, 'window, 'renderer>;
+// impl<'sdl, 'window, 'renderer> SmgnRenderer for SDL3RendererWrapper<'sdl, 'window, 'renderer> {
+//     type TextureHandle = Texture<'sdl, 'window, 'renderer>;
 
-    fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
-        self.inner.render_start(r, g, b)
-    }
+//     fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
+//         self.inner.render_start(r, g, b)
+//     }
 
-    fn render_finish(&mut self) -> anyhow::Result<()> {
-        self.inner.render_finish()
-    }
+//     fn render_finish(&mut self) -> anyhow::Result<()> {
+//         self.inner.render_finish()
+//     }
 
-    fn load_texture_from_file(&mut self, path: &str) -> anyhow::Result<Rc<Self::TextureHandle>> {
-        log::info!("Loading texture: {path}");
+//     fn load_texture_from_file(&mut self, path: &str) -> anyhow::Result<Rc<Self::TextureHandle>> {
+//         log::info!("Loading texture: {path}");
 
-        Ok(match self.textures.entry(path.into()) {
-            Entry::Occupied(occupied_entry) => {
-                log::info!("Already loaded!");
+//         Ok(match self.textures.entry(path.into()) {
+//             Entry::Occupied(occupied_entry) => {
+//                 log::info!("Already loaded!");
 
-                occupied_entry.get().clone()
-            }
-            Entry::Vacant(vacant_entry) => {
-                let texture_ptr = self.inner.load_texture_from_file(path)?;
+//                 occupied_entry.get().clone()
+//             }
+//             Entry::Vacant(vacant_entry) => {
+//                 let texture = self.inner.load_texture_from_file(path)?;
 
-                let texture_rc = Rc::new(Texture {
-                    texture_ptr,
-                    _renderer: PhantomData,
-                });
+//                 let texture_rc = Rc::new(texture);
 
-                vacant_entry.insert(texture_rc.clone());
+//                 vacant_entry.insert(texture_rc.clone());
 
-                texture_rc
-            }
-        })
-    }
+//                 texture_rc
+//             }
+//         })
+//     }
 
-    fn render_texture(&mut self, texture: &Self::TextureHandle) -> anyhow::Result<()> {
-        self.inner.render_texture(texture)
-    }
-}
+//     fn render_texture(&mut self, texture: &Self::TextureHandle) -> anyhow::Result<()> {
+//         self.inner.render_texture(texture)
+//     }
+// }
 
 #[derive(Debug)]
 pub struct SDL3EventProvider<'sdl> {
