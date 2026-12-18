@@ -13,7 +13,7 @@ use std::thread::ThreadId;
 
 use anyhow::Context;
 
-use crate::math::Size2Di;
+use crate::math::Size2i;
 use crate::sys;
 use crate::utils;
 
@@ -253,7 +253,7 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         Ok(())
     }
 
-    pub fn get_current_output_size(&self) -> anyhow::Result<Size2Di> {
+    pub fn get_current_output_size(&self) -> anyhow::Result<Size2i> {
         let mut w = MaybeUninit::uninit();
         let mut h = MaybeUninit::uninit();
 
@@ -268,7 +268,7 @@ impl<'sdl, 'window> Renderer<'sdl, 'window> {
         anyhow::ensure!(res, "failed to get SDL3 renderer's current output size");
 
         Ok(unsafe {
-            Size2Di {
+            Size2i {
                 w: w.assume_init(),
                 h: h.assume_init(),
             }
