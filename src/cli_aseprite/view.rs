@@ -4,8 +4,8 @@ use std::time::Instant;
 use anyhow::Context;
 
 use crate::cli::AsepriteCommonArgs;
-use crate::engine::core::SmgnEvent;
-use crate::engine::core::SmgnEventProvider;
+use crate::engine::events::SmgnEvent;
+use crate::engine::events::SmgnEventProvider;
 use crate::engine::sdl3::Renderer;
 use crate::engine::sdl3::SDL3VSyncType;
 use crate::engine::sdl3::SDL3Wrapper;

@@ -17,9 +17,9 @@ use crate::math::Size2i;
 use crate::sys;
 use crate::utils;
 
-use super::core::SmgnEvent;
-use super::core::SmgnEventProvider;
 use super::core::SmgnRenderer;
+use super::events::SmgnEvent;
+use super::events::SmgnEventProvider;
 
 static SDL3_MAIN_THREAD: OnceLock<ThreadId> = OnceLock::new();
 static SDL3_INITIALIZED: AtomicBool = AtomicBool::new(false);

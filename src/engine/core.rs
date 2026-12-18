@@ -10,6 +10,8 @@ use samagon_safevec::GenIdx;
 use crate::engine::ecs::World;
 use crate::math::Vec2f;
 
+use super::events::SmgnEvent;
+use super::events::SmgnEventProvider;
 use super::sdl3::SDL3RendererWrapper;
 use super::sdl3::SDL3Wrapper;
 
@@ -209,15 +211,6 @@ where
     });
 
     Ok(new_entity)
-}
-
-#[derive(Debug)]
-pub enum SmgnEvent {
-    Quit,
-}
-
-pub trait SmgnEventProvider {
-    fn get_event(&mut self) -> Option<SmgnEvent>;
 }
 
 pub trait SmgnRenderer {
