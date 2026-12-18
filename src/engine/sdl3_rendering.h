@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_video.h>
 #include <stdint.h>
 
@@ -19,7 +20,10 @@ bool
 smgn_sdl_renderer_finish(SDL_Renderer* renderer);
 
 bool
-smgn_sdl_renderer_render_texture(SDL_Renderer* renderer, SDL_Texture* texture);
+smgn_sdl_renderer_render_texture(SDL_Renderer* renderer,
+                                 SDL_Texture* texture,
+                                 float x,
+                                 float y);
 
 void
 smgn_sdl_renderer_nuke_texture(SDL_Texture* texture);
@@ -44,3 +48,7 @@ smgn_sdl_renderer_set_draw_color(SDL_Renderer* renderer,
                                  uint8_t g,
                                  uint8_t b,
                                  uint8_t a);
+
+SDL_Texture*
+smgn_sdl_renderer_create_texture_from_surface(SDL_Renderer* renderer,
+                                              SDL_Surface* surface);

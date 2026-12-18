@@ -1,7 +1,9 @@
 #include "sdl3_rendering.h"
 #include "sdl3_utils.h"
 #include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_video.h>
 #include <stdint.h>
 
@@ -47,11 +49,26 @@ smgn_sdl_renderer_finish(SDL_Renderer* renderer)
 }
 
 bool
-smgn_sdl_renderer_render_texture(SDL_Renderer* renderer, SDL_Texture* texture)
+smgn_sdl_renderer_render_texture(SDL_Renderer* renderer,
+                                 SDL_Texture* texture,
+                                 float x,
+                                 float y)
 {
   TRACE_FUNC
 
-  CHECK_BOOL(SDL_RenderTexture, renderer, texture, nullptr, nullptr);
+  float texture_w;
+  float texture_h;
+
+  CHECK_BOOL(SDL_GetTextureSize, texture, &texture_w, &texture_h);
+
+  SDL_FRect dstrect = {
+    .x = x,
+    .y = y,
+    .w = texture_w,
+    .h = texture_h,
+  };
+
+  CHECK_BOOL(SDL_RenderTexture, renderer, texture, nullptr, &dstrect);
 
   return true;
 }
@@ -111,4 +128,17 @@ smgn_sdl_renderer_set_draw_color(SDL_Renderer* renderer,
   CHECK_BOOL(SDL_SetRenderDrawColor, renderer, r, g, b, a);
 
   return true;
+}
+
+SDL_Texture*
+smgn_sdl_renderer_create_texture_from_surface(SDL_Renderer* renderer,
+                                              SDL_Surface* surface)
+{
+  TRACE_FUNC
+
+  SDL_Texture* texture;
+
+  CHECK_VAR(texture, SDL_CreateTextureFromSurface, renderer, surface);
+
+  return texture;
 }

@@ -1,6 +1,7 @@
 use std::ffi::CString;
 use std::marker::PhantomData;
 use std::mem::MaybeUninit;
+use std::ptr;
 use std::ptr::NonNull;
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
@@ -11,6 +12,7 @@ use std::thread::ThreadId;
 use anyhow::Context;
 
 use crate::math::Size2i;
+use crate::math::Vec2f;
 use crate::sys;
 use crate::utils;
 
@@ -30,7 +32,7 @@ pub enum SDL3VSyncType {
 
 #[derive(Debug)]
 pub enum SDL3PixelFormat {
-    RGBA8888,
+    RGBA32,
 }
 
 #[derive(Debug)]
@@ -92,7 +94,7 @@ impl<'sdl> SDL3Wrapper {
         format: SDL3PixelFormat,
     ) -> anyhow::Result<Surface<'sdl>> {
         let cformat: sys::SDL_PixelFormat::Type = match format {
-            SDL3PixelFormat::RGBA8888 => sys::SDL_PixelFormat::SDL_PIXELFORMAT_RGBA8888,
+            SDL3PixelFormat::RGBA32 => sys::SDL_PixelFormat::SDL_PIXELFORMAT_RGBA32,
         };
 
         let Some(surface_ptr) =
@@ -122,6 +124,61 @@ impl Drop for SDL3Wrapper {
 pub struct Surface<'sdl> {
     surface_ptr: NonNull<sys::SDL_Surface>,
     _sdl: PhantomData<&'sdl SDL3Wrapper>,
+}
+
+impl Surface<'_> {
+    pub fn write_pixels(
+        &self,
+        pixels: &[u8],
+        width: i32,
+        height: i32,
+        format: SDL3PixelFormat,
+        x: i32,
+        y: i32,
+    ) -> anyhow::Result<()> {
+        let (cformat, byte_count) = match format {
+            SDL3PixelFormat::RGBA32 => (sys::SDL_PixelFormat::SDL_PIXELFORMAT_RGBA32, 4),
+        };
+
+        let expected_byte_count = (width * height * byte_count) as usize;
+        let actual_byte_count = pixels.len();
+
+        anyhow::ensure!(
+            expected_byte_count == actual_byte_count,
+            "pixel data's byte count mismatch: expected {}, found {}",
+            expected_byte_count,
+            actual_byte_count
+        );
+
+        let res = unsafe {
+            sys::smgn_sdl_surface_write_pixels(
+                self.surface_ptr.as_ptr(),
+                width,
+                height,
+                cformat,
+                pixels.as_ptr(),
+                width * byte_count,
+                x,
+                y,
+            )
+        };
+
+        anyhow::ensure!(res, "failed to write pixels to SDL3 surface");
+
+        Ok(())
+    }
+
+    pub fn width(&self) -> i32 {
+        unsafe { ptr::addr_of!((*self.surface_ptr.as_ptr()).w).read() }
+    }
+
+    pub fn height(&self) -> i32 {
+        unsafe { ptr::addr_of!((*self.surface_ptr.as_ptr()).h).read() }
+    }
+
+    pub fn dimensions(&self) -> Size2i {
+        Size2i::new(self.width(), self.height())
+    }
 }
 
 impl Drop for Surface<'_> {
@@ -188,11 +245,13 @@ pub struct Renderer<'sdl, 'window> {
 }
 
 impl<'sdl, 'window, 'renderer> Renderer<'sdl, 'window> {
-    pub fn render_texture(&self, texture: &Texture) -> anyhow::Result<()> {
+    pub fn render_texture(&self, texture: &Texture, position: Vec2f) -> anyhow::Result<()> {
         let res = unsafe {
             sys::smgn_sdl_renderer_render_texture(
                 self.renderer_ptr.as_ptr(),
                 texture.texture_ptr.as_ptr(),
+                position.x,
+                position.y,
             )
         };
 
@@ -220,7 +279,7 @@ impl<'sdl, 'window, 'renderer> Renderer<'sdl, 'window> {
         })
     }
 
-    pub fn render_start(&mut self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
+    pub fn render_start(&self, r: u8, g: u8, b: u8) -> anyhow::Result<()> {
         let res = unsafe { sys::smgn_sdl_renderer_start(self.renderer_ptr.as_ptr(), r, g, b) };
 
         anyhow::ensure!(res, "failed to start SDL3 rendering");
@@ -228,7 +287,7 @@ impl<'sdl, 'window, 'renderer> Renderer<'sdl, 'window> {
         Ok(())
     }
 
-    pub fn render_finish(&mut self) -> anyhow::Result<()> {
+    pub fn render_finish(&self) -> anyhow::Result<()> {
         let res = unsafe { sys::smgn_sdl_renderer_finish(self.renderer_ptr.as_ptr()) };
 
         anyhow::ensure!(res, "failed to finish SDL3 rendering");
@@ -295,7 +354,7 @@ impl<'sdl, 'window, 'renderer> Renderer<'sdl, 'window> {
         Ok(())
     }
 
-    pub fn set_draw_color(&mut self, r: u8, g: u8, b: u8, a: u8) -> anyhow::Result<()> {
+    pub fn set_draw_color(&self, r: u8, g: u8, b: u8, a: u8) -> anyhow::Result<()> {
         let res = unsafe {
             sys::smgn_sdl_renderer_set_draw_color(self.renderer_ptr.as_ptr(), r, g, b, a)
         };
@@ -306,6 +365,25 @@ impl<'sdl, 'window, 'renderer> Renderer<'sdl, 'window> {
         );
 
         Ok(())
+    }
+
+    pub fn create_texture_from_surface(
+        &self,
+        surface: &Surface,
+    ) -> anyhow::Result<Texture<'sdl, 'window, 'renderer>> {
+        let Some(texture_ptr) = NonNull::new(unsafe {
+            sys::smgn_sdl_renderer_create_texture_from_surface(
+                self.renderer_ptr.as_ptr(),
+                surface.surface_ptr.as_ptr(),
+            )
+        }) else {
+            anyhow::bail!("failed to create SDL3 texture from surface");
+        };
+
+        Ok(Texture {
+            texture_ptr,
+            _renderer: PhantomData,
+        })
     }
 }
 

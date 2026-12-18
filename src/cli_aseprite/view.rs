@@ -1,12 +1,18 @@
+use std::io::Read;
 use std::time::Duration;
 use std::time::Instant;
 
 use anyhow::Context;
+use flate2::read::ZlibDecoder;
+
+use samagon_aseprite::AsepriteCelData;
+use samagon_aseprite::AsepriteFrameChunkData;
 
 use crate::cli::AsepriteCommonArgs;
 use crate::engine::events::SmgnEvent;
 use crate::engine::events::SmgnEventProvider;
 use crate::engine::sdl3::Renderer;
+use crate::engine::sdl3::SDL3PixelFormat;
 use crate::engine::sdl3::SDL3VSyncType;
 use crate::engine::sdl3::SDL3Wrapper;
 
@@ -99,7 +105,7 @@ impl FPSCounter {
 }
 
 pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
-    let _file = super::load_file(args)?;
+    let file = super::load_file(args)?;
 
     println!("File: {}", args.path.display());
 
@@ -115,7 +121,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
 
     log::debug!("The window is: {window:#?}");
 
-    let mut renderer = window
+    let renderer = window
         .create_renderer()
         .context("failed to create renderer")?;
 
@@ -134,6 +140,62 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
     let mut events = sdl3.get_event_provider();
 
     log::debug!("The event provider is: {events:#?}");
+
+    let image_surface = sdl3
+        .create_surface(
+            file.header.width.0 as i32,
+            file.header.height.0 as i32,
+            SDL3PixelFormat::RGBA32,
+        )
+        .context("failed to create SDL3 surface for Aseprite image rendering")?;
+
+    log::debug!("Image surface: {image_surface:#?}");
+
+    let current_aseprite_frame = 0;
+
+    for (chunk_num, chunk) in file.frames[current_aseprite_frame]
+        .chunks
+        .iter()
+        .enumerate()
+    {
+        if let AsepriteFrameChunkData::Cel { x, y, ref data, .. } = chunk.data {
+            match data {
+                AsepriteCelData::CompressedImage {
+                    width,
+                    height,
+                    pixel_data,
+                } => {
+                    let mut pixel_data_raw = Vec::new();
+
+                    let mut decoder = ZlibDecoder::new(&pixel_data[..]);
+
+                    decoder.read_to_end(&mut pixel_data_raw).with_context(|| {
+                        format!("failed to decompress pixel data, frame #{current_aseprite_frame} chunk #{chunk_num}")
+                    })?;
+
+                    image_surface
+                        .write_pixels(
+                            &pixel_data_raw,
+                            width.0 as i32,
+                            height.0 as i32,
+                            SDL3PixelFormat::RGBA32,
+                            x.0 as i32,
+                            y.0 as i32,
+                        )
+                        .with_context(|| {
+                            format!(
+                                "failed to write pixels onto surface, frame #{current_aseprite_frame} chunk #{chunk_num}"
+                            )
+                        })?;
+                }
+                _other => todo!(),
+            }
+        }
+    }
+
+    let image_texture = renderer
+        .create_texture_from_surface(&image_surface)
+        .context("failed to create texture for image's surface")?;
 
     let mut run_loop = true;
 
@@ -179,6 +241,13 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
         renderer
             .render_start(80, 80, 80)
             .context("failed to start rendering")?;
+
+        renderer
+            .render_texture(
+                &image_texture,
+                (output_center - image_surface.dimensions() / 2).into(),
+            )
+            .context("failed to render image's texture")?;
 
         renderer
             .set_draw_color(255, 255, 255, 255)

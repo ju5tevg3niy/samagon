@@ -31,3 +31,16 @@
                    SDL_GetError());                                            \
     }                                                                          \
   } while (0);
+
+#define CHECK_VAR_RET_BOOL(variable, SDL_FUNC, ...)                            \
+  do {                                                                         \
+    variable = SDL_FUNC(__VA_ARGS__);                                          \
+                                                                               \
+    if (!variable) {                                                           \
+      SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,                               \
+                   "failed to call " #SDL_FUNC ": %s",                         \
+                   SDL_GetError());                                            \
+                                                                               \
+      return false;                                                            \
+    }                                                                          \
+  } while (0);

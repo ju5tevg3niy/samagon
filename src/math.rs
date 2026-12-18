@@ -131,14 +131,34 @@ macro_rules! gen_struct2 {
     };
 }
 
+macro_rules! gen_conversions2 {
+    ($name_from:ty, $name_to:ty, $target_type:ty, $f1:ident, $f2:ident, $t1:ident, $t2:ident) => {
+        impl From<$name_from> for $name_to {
+            fn from(value: $name_from) -> Self {
+                Self {
+                    $t1: value.$f1 as $target_type,
+                    $t2: value.$f2 as $target_type,
+                }
+            }
+        }
+    };
+}
+
 gen_struct2!(Vec2, x, y);
 
-pub type Vec2f = Vec2<f32>;
 pub type Vec2i = Vec2<i32>;
+pub type Vec2f = Vec2<f32>;
+
+gen_conversions2!(Vec2i, Vec2f, f32, x, y, x, y);
 
 gen_struct2!(Size2, w, h);
 
 pub type Size2i = Size2<i32>;
+pub type Size2f = Size2<f32>;
+
+gen_conversions2!(Size2i, Size2f, f32, w, h, w, h);
+gen_conversions2!(Size2i, Vec2f, f32, w, h, x, y);
+gen_conversions2!(Size2f, Vec2f, f32, w, h, x, y);
 
 #[cfg(test)]
 mod tests {
