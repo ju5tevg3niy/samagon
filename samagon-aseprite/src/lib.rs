@@ -907,8 +907,7 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
 
         let red = self
             .read_byte()
-            .context("failed to read Aseprite palette chunk entry's red channel"
-                    )?;
+            .context("failed to read Aseprite palette chunk entry's red channel")?;
 
         let green = self
             .read_byte()
