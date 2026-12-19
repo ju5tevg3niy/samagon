@@ -15,7 +15,7 @@ sdl3_image = dependency('sdl3-image')
 # flecs = dependency('flecs')
 
 
-# Also update buils.rs!!!!
+# Also update build.rs!!!!
 library(
     'samagon',
     'src/engine/sdl3.c',
