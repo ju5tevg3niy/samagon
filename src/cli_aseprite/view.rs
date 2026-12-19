@@ -239,7 +239,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
         );
 
         renderer
-            .render_start(80, 80, 80)
+            .render_start(67, 67, 67)
             .context("failed to start rendering")?;
 
         renderer
