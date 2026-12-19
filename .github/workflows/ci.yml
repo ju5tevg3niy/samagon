@@ -16,6 +16,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+    - name: Check Rust formatting
+      run: cargo fmt --check
     - name: Install meson
       run: pip install meson
     - name: Install C deps
