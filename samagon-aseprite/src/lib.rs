@@ -73,6 +73,8 @@ pub const ASEPRITE_COLOR_PROFILE_TYPE_ICC: AsepriteWord = 2;
 
 pub const ASEPRITE_COLOR_PROFILE_FLAG_SPECIAL_FIXED_GAMMA: FlagsWord = FlagsWord(1);
 
+pub const ASEPRITE_PALETTE_ENTRY_FLAG_HAS_NAME: FlagsWord = FlagsWord(1);
+
 #[derive(Debug, PartialEq, Eq)]
 enum PixelFormat {
     Unknown,
@@ -258,6 +260,16 @@ pub enum AsepriteCelData {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+pub struct AsepriteFrameChunkPaletteEntry {
+    pub flags: FlagsWord,
+    pub red: AsepriteByte,
+    pub green: AsepriteByte,
+    pub blue: AsepriteByte,
+    pub alpha: AsepriteByte,
+    pub color_name: Option<AsepriteString>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
 pub enum AsepriteFrameChunkData {
     OldPalette {
         packet_count: AsepriteWord,
@@ -293,7 +305,14 @@ pub enum AsepriteFrameChunkData {
         zero_reserved: [u8; 8],
         icc_profile: Option<AsepriteFrameChunkColorProfileICCProfile>,
     },
-    // Ignored,
+    Palette {
+        palette_size_total: AsepriteDword,
+        color_index_first: AsepriteDword,
+        color_index_last: AsepriteDword,
+        zero_reserved: [u8; 8],
+        actual_entry_count: usize,
+        entries: Vec<AsepriteFrameChunkPaletteEntry>,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -880,6 +899,86 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
         })
     }
 
+    pub fn read_palette_entry(&mut self) -> anyhow::Result<AsepriteFrameChunkPaletteEntry> {
+        let flags = FlagsWord(
+            self.read_word()
+                .context("failed to read Aseprite palette chunk entry's flags")?,
+        );
+
+        let red = self
+            .read_byte()
+            .context("failed to read Aseprite palette chunk entry's flags")?;
+
+        let green = self
+            .read_byte()
+            .context("failed to read Aseprite palette chunk entry's green")?;
+
+        let blue = self
+            .read_byte()
+            .context("failed to read Aseprite palette chunk entry's blue")?;
+
+        let alpha = self
+            .read_byte()
+            .context("failed to read Aseprite palette chunk entry's alpha")?;
+
+        let color_name = if flags.contains(ASEPRITE_PALETTE_ENTRY_FLAG_HAS_NAME) {
+            Some(
+                self.read_string()
+                    .context("failed to read Aseprite palette chunk entry's name")?,
+            )
+        } else {
+            None
+        };
+
+        Ok(AsepriteFrameChunkPaletteEntry {
+            flags,
+            red,
+            green,
+            blue,
+            alpha,
+            color_name,
+        })
+    }
+
+    pub fn read_chunk_palette(&mut self) -> anyhow::Result<AsepriteFrameChunkData> {
+        let palette_size_total = self
+            .read_dword()
+            .context("failed to read Aseprite palette chunk's total palette size")?;
+
+        let color_index_first = self
+            .read_dword()
+            .context("failed to read Aseprite palette chunk's first color index to change")?;
+
+        let color_index_last = self
+            .read_dword()
+            .context("failed to read Aseprite palette chunk's last color index to change")?;
+
+        let zero_reserved = self
+            .read_array()
+            .context("failed to read Aseprite palette chunk's zero reserved BYTE[8]")?;
+
+        let actual_entry_count = (color_index_last + 1 - color_index_first) as usize;
+
+        let mut entries = Vec::with_capacity(actual_entry_count);
+
+        for entry_num in 0..actual_entry_count {
+            let entry = self.read_palette_entry().with_context(|| {
+                format!("failed to read Aseprite palette chunk's entry #{entry_num}")
+            })?;
+
+            entries.push(entry);
+        }
+
+        Ok(AsepriteFrameChunkData::Palette {
+            palette_size_total,
+            color_index_first,
+            color_index_last,
+            zero_reserved,
+            entries,
+            actual_entry_count,
+        })
+    }
+
     pub fn read_chunk(&mut self) -> anyhow::Result<AsepriteFrameChunk> {
         let header = self
             .read_chunk_header()
@@ -898,6 +997,9 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
             ASEPRITE_CHUNK_CEL => self
                 .read_chunk_cel(header.size as usize)
                 .context("failed to read Aseprite cel chunk")?,
+            ASEPRITE_CHUNK_PALETTE => self
+                .read_chunk_palette()
+                .context("failed to read Aseprite palette chunk")?,
             unknown => {
                 anyhow::bail!("unknown Aseprite chunk type {unknown:#06x}")
             }
@@ -974,7 +1076,9 @@ pub fn read_file<P: AsRef<Path>>(path: P) -> anyhow::Result<AsepriteFile> {
 
     let mut parser = AsepriteParser::from_reader(&mut reader);
 
-    parser.read_file().context("failed to read Aseprite file")
+    parser
+        .read_file()
+        .with_context(|| format!("failed to read Aseprite file {:?}", path.as_ref()))
 }
 
 #[cfg(test)]
@@ -1971,5 +2075,189 @@ mod tests {
         assert_eq!(parser.bytes_read, 780);
         assert_eq!(parser.pixel_format, PixelFormat::Rgba);
         assert!(!parser.layer_has_uuid);
+    }
+
+    #[test]
+    fn parse_palette_chunk() {
+        let mut reader = Cursor::new([
+            0x86, 0x00, 0x00, 0x00, 0x19, 0x20, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x11, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x04, 0x03, 0xFF, 0x00, 0x00, 0x0E, 0x0C,
+            0x0C, 0xFF, 0x00, 0x00, 0x17, 0x15, 0x16, 0xFF, 0x00, 0x00, 0x17, 0x18, 0x19, 0xFF,
+            0x00, 0x00, 0x2D, 0x1B, 0x1E, 0xFF, 0x00, 0x00, 0x2C, 0x34, 0x38, 0xFF, 0x00, 0x00,
+            0x37, 0x33, 0x34, 0xFF, 0x00, 0x00, 0x61, 0x27, 0x21, 0xFF, 0x00, 0x00, 0x46, 0x54,
+            0x56, 0xFF, 0x00, 0x00, 0x59, 0x57, 0x57, 0xFF, 0x00, 0x00, 0x69, 0x5B, 0x59, 0xFF,
+            0x00, 0x00, 0xB9, 0x45, 0x1D, 0xFF, 0x00, 0x00, 0x80, 0x7B, 0x7A, 0xFF, 0x00, 0x00,
+            0xB2, 0x8B, 0x78, 0xFF, 0x00, 0x00, 0xE2, 0xB2, 0x7E, 0xFF, 0x00, 0x00, 0x64, 0x87,
+            0x8C, 0xFF, 0x00, 0x00, 0xA6, 0x9E, 0x9A, 0xFF,
+        ]);
+
+        let mut parser = AsepriteParser::from_reader(&mut reader);
+
+        let chunk = parser.read_chunk().unwrap();
+
+        assert_eq!(parser.bytes_read, 134);
+        assert_eq!(
+            chunk,
+            AsepriteFrameChunk {
+                header: AsepriteFrameChunkHeader {
+                    size: 134,
+                    chunk_type: ASEPRITE_CHUNK_PALETTE
+                },
+                data: AsepriteFrameChunkData::Palette {
+                    palette_size_total: 18,
+                    color_index_first: 0,
+                    color_index_last: 17,
+                    zero_reserved: [0; 8],
+                    actual_entry_count: 18,
+                    entries: vec![
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 0,
+                            green: 0,
+                            blue: 0,
+                            alpha: 0,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 5,
+                            green: 4,
+                            blue: 3,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 14,
+                            green: 12,
+                            blue: 12,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 23,
+                            green: 21,
+                            blue: 22,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 23,
+                            green: 24,
+                            blue: 25,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 45,
+                            green: 27,
+                            blue: 30,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 44,
+                            green: 52,
+                            blue: 56,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 55,
+                            green: 51,
+                            blue: 52,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 97,
+                            green: 39,
+                            blue: 33,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 70,
+                            green: 84,
+                            blue: 86,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 89,
+                            green: 87,
+                            blue: 87,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 105,
+                            green: 91,
+                            blue: 89,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 185,
+                            green: 69,
+                            blue: 29,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 128,
+                            green: 123,
+                            blue: 122,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 178,
+                            green: 139,
+                            blue: 120,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 226,
+                            green: 178,
+                            blue: 126,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 100,
+                            green: 135,
+                            blue: 140,
+                            alpha: 255,
+                            color_name: None
+                        },
+                        AsepriteFrameChunkPaletteEntry {
+                            flags: FlagsWord(0),
+                            red: 166,
+                            green: 158,
+                            blue: 154,
+                            alpha: 255,
+                            color_name: None
+                        }
+                    ]
+                }
+            }
+        )
     }
 }

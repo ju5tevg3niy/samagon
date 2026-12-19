@@ -6,6 +6,7 @@ use samagon_aseprite::ASEPRITE_LAYER_FLAG_LOCK_MOVEMENT;
 use samagon_aseprite::ASEPRITE_LAYER_FLAG_PREFER_LINKED_CELS;
 use samagon_aseprite::ASEPRITE_LAYER_FLAG_REFERENCE_LAYER;
 use samagon_aseprite::ASEPRITE_LAYER_FLAG_VISIBLE;
+use samagon_aseprite::ASEPRITE_PALETTE_ENTRY_FLAG_HAS_NAME;
 use samagon_aseprite::AsepriteCelData;
 use samagon_aseprite::AsepriteFrameChunkData;
 use samagon_aseprite::utils::get_blend_mode_name;
@@ -52,6 +53,37 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
             );
 
             match chunk.data {
+                AsepriteFrameChunkData::Palette {
+                    palette_size_total,
+                    color_index_first,
+                    color_index_last,
+                    actual_entry_count,
+                    ref entries,
+                    ..
+                } => {
+                    println!("      Palette size total: {palette_size_total}");
+                    println!("      First color index to change: {color_index_first}");
+                    println!("      Last color index to change: {color_index_last}");
+                    println!("      Actual entry count: {actual_entry_count}");
+
+                    for (entry_idx, entry) in entries.iter().enumerate() {
+                        println!("        Entry #{entry_idx}");
+                        println!("        Flags:");
+                        println!(
+                            "          Has name: {}",
+                            entry.flags.contains(ASEPRITE_PALETTE_ENTRY_FLAG_HAS_NAME)
+                        );
+                        println!(
+                            "        Color (RGBA): {} {} {} {}",
+                            entry.red, entry.green, entry.blue, entry.alpha
+                        );
+                        if let Some(ref color_name) = entry.color_name {
+                            println!("        Color name: {}", color_name.actual_string);
+                        } else {
+                            println!("        Color name: None");
+                        }
+                    }
+                }
                 AsepriteFrameChunkData::OldPalette {
                     ref packet_count,
                     ref packets,
