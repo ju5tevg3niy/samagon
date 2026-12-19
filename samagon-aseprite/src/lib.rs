@@ -907,19 +907,20 @@ impl<'reader, R: Read> AsepriteParser<'reader, R> {
 
         let red = self
             .read_byte()
-            .context("failed to read Aseprite palette chunk entry's flags")?;
+            .context("failed to read Aseprite palette chunk entry's red channel"
+                    )?;
 
         let green = self
             .read_byte()
-            .context("failed to read Aseprite palette chunk entry's green")?;
+            .context("failed to read Aseprite palette chunk entry's green channel")?;
 
         let blue = self
             .read_byte()
-            .context("failed to read Aseprite palette chunk entry's blue")?;
+            .context("failed to read Aseprite palette chunk entry's blue channel")?;
 
         let alpha = self
             .read_byte()
-            .context("failed to read Aseprite palette chunk entry's alpha")?;
+            .context("failed to read Aseprite palette chunk entry's alpha channel")?;
 
         let color_name = if flags.contains(ASEPRITE_PALETTE_ENTRY_FLAG_HAS_NAME) {
             Some(
