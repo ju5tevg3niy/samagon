@@ -12,7 +12,6 @@ project(
 
 sdl3 = dependency('sdl3')
 sdl3_image = dependency('sdl3-image')
-# flecs = dependency('flecs')
 
 
 # Also update build.rs!!!!
