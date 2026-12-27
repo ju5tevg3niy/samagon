@@ -19,14 +19,14 @@ jobs:
     - name: Check Rust formatting
       run: cargo fmt --check
     - name: Install meson
-      run: pip install meson
+      run: pip install --quiet meson
     - name: Install C deps
       run: |
         sudo apt update -y
         sudo apt install -y libsdl3-dev libsdl3-image-dev
     - name: Clippy
-      run: cargo clippy --workspace --all-targets -- -D warnings
+      run: cargo clippy --quiet --workspace --all-targets -- -D warnings
     - name: Build
-      run: cargo build --workspace
+      run: cargo build --quiet --workspace
     - name: Run tests
-      run: cargo test --workspace
+      run: cargo test --quiet --workspace
