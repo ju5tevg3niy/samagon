@@ -1,6 +1,4 @@
 use std::io::Read;
-use std::time::Duration;
-use std::time::Instant;
 
 use anyhow::Context;
 use flate2::read::ZlibDecoder;
@@ -12,18 +10,24 @@ use crate::cli::AsepriteCommonArgs;
 use crate::engine::events::SmgnEvent;
 use crate::engine::events::SmgnEventProvider;
 use crate::engine::sdl3::Renderer;
+use crate::engine::sdl3::SDL3EventProvider;
 use crate::engine::sdl3::SDL3PixelFormat;
 use crate::engine::sdl3::SDL3VSyncType;
 use crate::engine::sdl3::SDL3Wrapper;
+use crate::engine::sdl3::Texture;
+use crate::main_loop;
+use crate::main_loop::LoopState;
+use crate::main_loop::MainLoopCallbacks;
+use crate::main_loop::MainLoopConfig;
 
 #[derive(Default)]
-struct DebugStrings {
+struct Debug {
     strings: Vec<(f32, f32, String)>,
     strs: Vec<(f32, f32, &'static str)>,
     next_info_pos: u16,
 }
 
-impl DebugStrings {
+impl Debug {
     fn add_string(&mut self, x: f32, y: f32, text: String) {
         self.strings.push((x, y, text));
     }
@@ -75,35 +79,6 @@ impl DebugStrings {
     }
 }
 
-struct FPSCounter {
-    update_in: Instant,
-    counter: u32,
-    current_fps: u32,
-}
-
-impl FPSCounter {
-    fn new(update_in: Instant) -> Self {
-        Self {
-            update_in,
-            counter: 0,
-            current_fps: 0,
-        }
-    }
-
-    fn get_fps(&self) -> u32 {
-        self.current_fps
-    }
-
-    fn step(&mut self, time_current: Instant) {
-        self.counter += 1;
-        if time_current >= self.update_in {
-            self.current_fps = self.counter;
-            self.counter = 0;
-            self.update_in += Duration::from_secs(1);
-        }
-    }
-}
-
 pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
     let file = super::load_file(args)?;
 
@@ -131,13 +106,7 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
 
     log::debug!("The renderer is: {renderer:#?}");
 
-    let mut output_size = renderer
-        .get_current_output_size()
-        .context("failed to get renderer's output size")?;
-
-    log::debug!("Renderer's output size: {output_size:#?}");
-
-    let mut events = sdl3.get_event_provider();
+    let events = sdl3.get_event_provider();
 
     log::debug!("The event provider is: {events:#?}");
 
@@ -197,77 +166,92 @@ pub(super) fn main(args: &AsepriteCommonArgs) -> anyhow::Result<()> {
         .create_texture_from_surface(&image_surface)
         .context("failed to create texture for image's surface")?;
 
-    let mut run_loop = true;
-
-    let time_start = Instant::now();
-    let mut time_current = time_start;
-    let mut time_previous = time_start;
-    let mut frame_num = 0;
-    let mut fps_counter = FPSCounter::new(time_start + Duration::from_secs(1));
-
-    let mut debug_strings = DebugStrings::default();
-
     log::info!("Starting loop");
 
-    while run_loop {
-        let frame_delta = (time_current - time_previous).as_secs_f32();
-
-        log::trace!("Frame #{frame_num}, delta: {frame_delta:.6}");
-
-        output_size = renderer
-            .get_current_output_size()
-            .context("failed to get renderer's output size")?;
-
-        debug_strings.add_info_string(format!("Frame #{frame_num}"));
-        debug_strings.add_info_string(format!("FPS: {}", fps_counter.get_fps()));
-        debug_strings.add_info_string(format!("Frame time: {frame_delta}"));
-        debug_strings.add_info_string(format!("Renderer current output size: {output_size:?}"));
-        debug_strings.add_info_str("Это тестовый текст не в ASCII кодировке");
-
-        while let Some(event) = events.get_event() {
-            match event {
-                SmgnEvent::Quit => run_loop = false,
-            }
-        }
-
-        let output_center = output_size / 2;
-
-        debug_strings.add_str(
-            output_center.w as f32,
-            output_center.h as f32,
-            "Renderer center",
-        );
-
-        renderer
-            .render_start(67, 67, 67)
-            .context("failed to start rendering")?;
-
-        renderer
-            .render_texture(
-                &image_texture,
-                (output_center - image_surface.dimensions() / 2).into(),
-            )
-            .context("failed to render image's texture")?;
-
-        renderer
-            .set_draw_color(255, 255, 255, 255)
-            .context("failed to set renderer draw color to white")?;
-
-        debug_strings
-            .render(&renderer)
-            .context("failed to render debug strings")?;
-
-        renderer
-            .render_finish()
-            .context("failed to finish rendering")?;
-
-        debug_strings.clear();
-
-        frame_num += 1;
-        time_previous = time_current;
-        time_current = Instant::now();
-        fps_counter.step(time_current);
+    struct ViewState<'s, 'w, 'r> {
+        renderer: Renderer<'s, 'w>,
+        events: SDL3EventProvider<'s>,
+        debug: Debug,
+        image_texture: Texture<'s, 'w, 'r>,
     }
+
+    main_loop::run_loop(
+        MainLoopConfig::default(),
+        MainLoopCallbacks {
+            init_func: || {
+                Ok(ViewState {
+                    renderer,
+                    debug: Debug::default(),
+                    events,
+                    image_texture,
+                })
+            },
+            event_func: |es: &mut ViewState, ls: &mut LoopState| {
+                while let Some(event) = es.events.get_event() {
+                    match event {
+                        SmgnEvent::Quit => ls.should_quit = true,
+                    }
+                }
+
+                Ok(())
+            },
+            update_func: |_es: &mut ViewState, _ls: &mut LoopState, _delta: f32| Ok(()),
+            render_func: |es: &mut ViewState, ls: &mut LoopState, _delta: f32| {
+                let output_size = es
+                    .renderer
+                    .get_current_output_size()
+                    .context("failed to get renderer's output size")?;
+
+                es.debug.add_info_string(format!("Frame #{}", ls.frame_num));
+                es.debug.add_info_string(format!("FPS: {}", ls.fps));
+                es.debug
+                    .add_info_string(format!("Frame time: {}", ls.frame_delta));
+                es.debug
+                    .add_info_string(format!("Renderer current output size: {output_size:?}"));
+                es.debug
+                    .add_info_str("Это тестовый текст не в ASCII кодировке");
+
+                let output_center = output_size / 2;
+
+                es.debug.add_str(
+                    output_center.w as f32,
+                    output_center.h as f32,
+                    "Renderer center",
+                );
+
+                es.renderer
+                    .render_start(67, 67, 67)
+                    .context("failed to start rendering")?;
+
+                es.renderer
+                    .render_texture(
+                        &es.image_texture,
+                        (output_center - image_surface.dimensions() / 2).into(),
+                    )
+                    .context("failed to render image's texture")?;
+
+                es.renderer
+                    .set_draw_color(255, 255, 255, 255)
+                    .context("failed to set renderer draw color to white")?;
+
+                es.debug
+                    .render(&es.renderer)
+                    .context("failed to render debug strings")?;
+
+                es.renderer
+                    .render_finish()
+                    .context("failed to finish rendering")?;
+
+                Ok(())
+            },
+            frame_end_func: |es: &mut ViewState, _ls: &mut LoopState| {
+                es.debug.clear();
+
+                Ok(())
+            },
+        },
+    )
+    .context("failed to run main loop")?;
 
     log::info!("Finishing...");
 
